@@ -1,0 +1,104 @@
+# HOP HOP HOP
+
+A playable 3D computer networking learning platform powered by a decoupled, deterministic discrete-event simulator.
+
+Students build and modify a virtual campus network — placing PCs, hubs, switches, routers, and servers, wiring cables between ports, configuring IPv4 subnets and link capacities, generating traffic, and inspecting hop-by-hop behavior. Mission grading checks **live simulator behavior**, so alternate valid topologies pass.
+
+> **Scope & Safety:** Fully synthetic virtual environment. Zero real-network scanning, zero external traffic, zero accounts or paid APIs.
+
+---
+
+## Quick Start
+
+```bash
+cd hop-hop-hop
+npm install
+npm run dev
+```
+
+Open `http://127.0.0.1:5173/`.
+
+### Test & Build Commands
+
+```bash
+npm test         # Run Vitest unit tests on the pure engine (no DOM / Three.js)
+npm run typecheck # Run TypeScript strict checks (tsc --noEmit)
+npm run build    # Typecheck + production bundle via Vite
+npm run preview  # Serve production build locally on port 4173
+```
+
+---
+
+## Source Layout
+
+```text
+hop-hop-hop/
+├── src/
+│   ├── engine/       # Pure TypeScript discrete-event simulator (zero DOM/Three.js imports)
+│   │   ├── model.ts          # Documented virtual model types & wire-byte constants
+│   │   ├── eventQueue.ts     # Deterministic min-heap ordered by (timeMs, seq)
+│   │   ├── ip.ts             # IPv4 CIDR matching, LPM routing table, formatting helpers
+│   │   ├── simulator.ts      # Hubs, switches, routers, ARP, ICMP, UDP stream, TLS model, queueing
+│   │   ├── presets.ts        # Festival Rescue start, Working Example, and Sandbox topologies
+│   │   ├── mission.ts        # 4-stage behavioral grader & constructive feedback
+│   │   ├── serialization.ts  # Local JSON export/import & URL hash sharing
+│   │   └── curriculum.ts     # Extensible roadmap (implemented / simplified / planned)
+│   ├── app/
+│   │   └── playback.ts       # Wall-clock → virtual-time driver (decoupled from engine)
+│   ├── scene/
+│   │   ├── campusScene.ts    # Three.js architectural campus diorama, cables & traffic overlay
+│   │   └── textures.ts       # High-DPI projector-readable canvas sprites
+│   ├── ui/
+│   │   ├── MissionPanel.tsx      # 4-stage mission, predictions, checks & hints
+│   │   ├── InspectorDrawer.tsx   # Device/Link/Packet inspector, Trace log & Metrics tab
+│   │   ├── LayerStackPanel.tsx   # OSI ↔ TCP/IP layer mapping panel
+│   │   ├── CurriculumModal.tsx   # Honest-scope curriculum roadmap viewer
+│   │   ├── SaveLoadModal.tsx     # Browser save, JSON download/paste & share URL
+│   │   └── OnboardingModal.tsx   # First-play intro modal
+│   ├── App.tsx       # State wiring & animation loop
+│   ├── styles.css    # Light frosted projector-ready UI styles
+│   └── main.tsx      # React entry point
+├── tests/
+│   └── engine.test.ts        # Pure-engine tests (paths, hub vs switch, bottleneck, speed invariance, alternate solutions)
+└── docs/
+    ├── BUILD_PLAN.md         # Architecture, virtual model specification & curriculum roadmap
+    └── PRESENTATION_SCRIPT.md # Timed 2-minute live demo script
+```
+
+---
+
+## Modeled Wire-Byte Accounting
+
+All metrics explicitly label **Modeled Wire Bytes** vs **Payload Bytes** and are clearly flagged as a **synthetic virtual model**:
+
+- Ethernet overhead: `14 B` header + `4 B` FCS = `18 B` (preamble/SFD/IFG excluded)
+- Minimum Ethernet frame: `64 B` (ARP frames = `28 B` message padded to `64 B` wire)
+- IPv4 header: `20 B`
+- ICMP header: `8 B` | UDP header: `8 B` | TCP-model header: `20 B` | TLS-model framing: `29 B`
+- Separate metrics: **Link Capacity** (bps), **Interval Throughput** (trailing `1,000 ms` virtual window), and **Cumulative Session Bytes** (total since reset).
+
+---
+
+## Keyboard Shortcuts
+
+- `Space` — Pause / Resume virtual clock
+- `S` — Step to next discrete simulation event
+- `Esc` — Return to Select tool
+
+---
+
+## Verification & Honest Limits
+
+- **Unit tests (`tests/engine.test.ts`):** 8/8 passing (`vitest run`). Verified hop order, L2 MAC rewrite vs end-to-end L3 IP, TTL decrement, hub flooding vs switch MAC learning, missing/down link detection, direct cross-subnet bypass failure, 1 Mbps bottleneck `QUEUE_FULL` drops, bufferbloat detection, playback-speed invariance, alternate bypass-switch solution passing Stage 4, HTTPS teaching-model endpoint vs in-transit privacy boundary, and JSON round-trip validation.
+- **Typecheck & build:** `tsc --noEmit` and `vite build` pass with 0 errors.
+- **Browser QA (verified on `http://127.0.0.1:5173/`):**
+  - Clean load, onboarding modal dismissal, Stage 1 fail (`ARP_UNRESOLVED`) before wiring, Ping + Trace inspection, Pause/Step clock freeze & advance, `0.25×`/`1×` toggles, Working Example load, Stage 1 pass (`52.4 ms` RTT), Stage 2 HTTPS Check showing endpoint plaintext vs opaque intermediate TLS record + OSI/TCP-IP layer mapping, Stage 3 competing `2.4 Mbps` stream + Metrics tab (`Synthetic Virtual Model`, wire vs payload counters, link bars) + pass (`0.4%` loss, `26.2 ms` RTT), Reset to clean start, Roadmap (`16` topics) & Save/Load JSON modals, and camera presets all verified with **0 JS/React/WebGL console errors**.
+  - Post-polish visual check verified at `1440×900` (`0` console errors): full campus diorama and all 4 zone labels fit between side panels (`284px`/`308px`), `CAMPUS CORE` sits cleanly below the router ring, smaller device badges prevent overlap, and `Check My Network` is pinned in a sticky panel footer. Minor edge grazing remains on the far-left edge of `Ticket Desk` and far-right borders of `Ticket Server`/`Stream Laptop` (orbiting or collapsing panels reveals full margins).
+- **Unverified limits / manual follow-ups:**
+  - Drag-to-wire directly on WebGL canvas devices and dragging the 3D orbit camera were not exercised end-to-end by automated clicks (verified via Working Example + headless unit tests covering `connectPorts`, alternate bypass switch, and link cut/repair).
+  - Running `npm test` / `npm run build` directly via npm script wrappers hit a sandbox exit-255 restriction in this environment; direct binaries (`./node_modules/.bin/tsc --noEmit`, `./node_modules/.bin/vitest run`, `./node_modules/.bin/vite build`) passed cleanly.
+- **Current V1 Limits:**
+  - TLS/HTTPS is a labeled conceptual teaching model (no real cryptography or handshake exchange).
+  - TCP reliability/congestion control (cwnd, retransmissions) is not yet modeled; competing load uses constant-rate UDP.
+  - Hubs do not model half-duplex CSMA/CD collisions; redundant L2 loops trigger a 16-hop loop guard instead of Spanning Tree (STP).
+  - IPv6, DHCP, NAT, DNS, VLANs, Wi-Fi RSSI/roaming, dynamic routing protocols, and multi-player classroom sync are documented on the roadmap as **Planned**.
