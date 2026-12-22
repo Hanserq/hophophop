@@ -1011,8 +1011,8 @@ export function App() {
         style={{ visibility: page === 'campus' ? 'visible' : 'hidden', pointerEvents: page === 'campus' ? 'auto' : 'none' }}
       />
 
-      {/* Top Bar (Single crisp row — adapts cleanly to Obsidian dark on Home/Challenges) */}
-      <header className={`topbar ${page === 'home' || page === 'challenges' ? 'lc-dark-topbar' : ''}`}>
+      {/* Top Bar (Single crisp row — adapts cleanly to Obsidian dark on Home, Challenges & ARQ Studio) */}
+      <header className={`topbar ${page === 'home' || page === 'challenges' || page === 'arq' ? 'lc-dark-topbar' : ''}`}>
         <div className="brand">
           <img src="/favicon.svg" alt="H³ Logo" className="brand-icon-img" />
           <div>

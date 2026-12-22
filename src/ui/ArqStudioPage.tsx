@@ -736,8 +736,10 @@ export function ArqStudioPage({
             </button>
           </div>
 
-          <div className="arq-bob-bubble">
-            <span>Gungun received:</span> <code>{sim.deliveredMessage}</code>
+          <div className="arq-toolbar-status">
+            <span className="arq-step-counter">
+              Step {clampedPlayhead}/{arrows.length}
+            </span>
           </div>
         </div>
 
@@ -764,38 +766,38 @@ export function ArqStudioPage({
             >
               <defs>
                 <marker id="arrow-ink" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
-                  <path d="M0,1 L8,4.5 L0,8 Z" fill="#18181b" />
+                  <path d="M0,1 L8,4.5 L0,8 Z" fill="#e4e4e7" />
                 </marker>
                 <marker id="arrow-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
-                  <path d="M0,1 L8,4.5 L0,8 Z" fill="#1d4ed8" />
+                  <path d="M0,1 L8,4.5 L0,8 Z" fill="#38bdf8" />
                 </marker>
                 <marker id="arrow-green" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
-                  <path d="M0,1 L8,4.5 L0,8 Z" fill="#15803d" />
+                  <path d="M0,1 L8,4.5 L0,8 Z" fill="#10b981" />
                 </marker>
                 <marker id="arrow-red" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
-                  <path d="M0,1 L8,4.5 L0,8 Z" fill="#b91c1c" />
+                  <path d="M0,1 L8,4.5 L0,8 Z" fill="#f43f5e" />
                 </marker>
                 <marker id="arrow-amber" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
-                  <path d="M0,1 L8,4.5 L0,8 Z" fill="#b45309" />
+                  <path d="M0,1 L8,4.5 L0,8 Z" fill="#f59e0b" />
                 </marker>
                 <marker id="arrow-teal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
-                  <path d="M0,1 L8,4.5 L0,8 Z" fill="#0f766e" />
+                  <path d="M0,1 L8,4.5 L0,8 Z" fill="#2dd4bf" />
                 </marker>
               </defs>
 
               {/* Lane headers */}
-              <rect x={ALICE_X - 66} y={10} width={132} height={34} rx={8} fill="#18181b" />
-              <text x={ALICE_X} y={31} textAnchor="middle" fill="#fafaf9" fontSize="13" fontWeight="700">
+              <rect x={ALICE_X - 70} y={10} width={140} height={34} rx={8} fill="#171b24" stroke="rgba(56,189,248,0.4)" />
+              <text x={ALICE_X} y={31} textAnchor="middle" fill="#f4f4f5" fontSize="13" fontWeight="700">
                 Rakhib (Sender)
               </text>
-              <rect x={BOB_X - 66} y={10} width={132} height={34} rx={8} fill="#f4f4f2" stroke="#d4d4ce" />
-              <text x={BOB_X} y={31} textAnchor="middle" fill="#18181b" fontSize="13" fontWeight="700">
+              <rect x={BOB_X - 70} y={10} width={140} height={34} rx={8} fill="#171b24" stroke="rgba(16,185,129,0.4)" />
+              <text x={BOB_X} y={31} textAnchor="middle" fill="#f4f4f5" fontSize="13" fontWeight="700">
                 Gungun (Receiver)
               </text>
 
               {/* Vertical time axes */}
-              <line x1={ALICE_X} y1={44} x2={ALICE_X} y2={svgHeight - 24} stroke="#d4d4ce" strokeWidth="2.5" />
-              <line x1={BOB_X} y1={44} x2={BOB_X} y2={svgHeight - 24} stroke="#d4d4ce" strokeWidth="2.5" />
+              <line x1={ALICE_X} y1={44} x2={ALICE_X} y2={svgHeight - 24} stroke="rgba(255,255,255,0.16)" strokeWidth="2.5" />
+              <line x1={BOB_X} y1={44} x2={BOB_X} y2={svgHeight - 24} stroke="rgba(255,255,255,0.16)" strokeWidth="2.5" />
               <text x={ALICE_X} y={svgHeight - 8} textAnchor="middle" fill="#71717a" fontSize="10.5" fontFamily="monospace">
                 time ↓
               </text>
@@ -901,27 +903,27 @@ export function ArqStudioPage({
 
                 const stroke =
                   arr.status === 'dropped' || arr.status === 'corrupt' || arr.status === 'discarded'
-                    ? '#b91c1c'
+                    ? '#f43f5e'
                     : arr.status === 'buffered'
-                      ? '#0f766e'
+                      ? '#2dd4bf'
                       : arr.status === 'retransmit'
-                        ? '#1d4ed8'
+                        ? '#38bdf8'
                         : arr.kind === 'ack'
-                          ? '#15803d'
+                          ? '#10b981'
                           : arr.status === 'duplicate'
-                            ? '#b45309'
-                            : '#18181b';
+                            ? '#f59e0b'
+                            : '#e4e4e7';
 
                 const marker =
-                  stroke === '#b91c1c'
+                  stroke === '#f43f5e'
                     ? 'url(#arrow-red)'
-                    : stroke === '#0f766e'
+                    : stroke === '#2dd4bf'
                       ? 'url(#arrow-teal)'
-                      : stroke === '#1d4ed8'
+                      : stroke === '#38bdf8'
                         ? 'url(#arrow-blue)'
-                        : stroke === '#15803d'
+                        : stroke === '#10b981'
                           ? 'url(#arrow-green)'
-                          : stroke === '#b45309'
+                          : stroke === '#f59e0b'
                             ? 'url(#arrow-amber)'
                             : 'url(#arrow-ink)';
 
@@ -947,8 +949,8 @@ export function ArqStudioPage({
                         y1={arr.yStart}
                         x2={x2}
                         y2={y2}
-                        stroke="#dbeafe"
-                        strokeWidth="10"
+                        stroke="rgba(56,189,248,0.22)"
+                        strokeWidth="12"
                         strokeLinecap="round"
                       />
                     )}
@@ -967,8 +969,8 @@ export function ArqStudioPage({
                     {/* Crisp scissor cut marker */}
                     {isCut && (
                       <g transform={`translate(${x2}, ${y2})`}>
-                        <circle r={11} fill="#fef2f2" stroke="#b91c1c" strokeWidth="2" />
-                        <path d="M-4,-4 L4,4 M4,-4 L-4,4" stroke="#b91c1c" strokeWidth="2.2" strokeLinecap="round" />
+                        <circle r={11} fill="#2a0d14" stroke="#f43f5e" strokeWidth="2" />
+                        <path d="M-4,-4 L4,4 M4,-4 L-4,4" stroke="#fda4af" strokeWidth="2.2" strokeLinecap="round" />
                       </g>
                     )}
 
@@ -979,8 +981,8 @@ export function ArqStudioPage({
                       width={156}
                       height={20}
                       rx={5}
-                      fill="#ffffff"
-                      stroke={isSelected ? '#1d4ed8' : '#e4e4e0'}
+                      fill="#141821"
+                      stroke={isSelected ? '#38bdf8' : 'rgba(255,255,255,0.14)'}
                       strokeWidth={isSelected ? 1.5 : 1}
                     />
                     <text x={midX} y={midY - 5} textAnchor="middle" fontSize="11.5" fontWeight="700" fill={stroke} fontFamily="monospace">
@@ -1018,6 +1020,80 @@ export function ArqStudioPage({
               )}
             </svg>
           </div>
+
+          {/* Live Gungun Received Message Tray — large, full chart width, arrives frame by frame */}
+          {(() => {
+            const visibleSteps = new Set(visibleArrows.map((a) => Math.floor(a.stepIndex)));
+            const arrivedSet = new Set<number>();
+            const droppedSet = new Set<number>();
+            const bufferedSet = new Set<number>();
+            for (const ev of sim.events) {
+              if (!visibleSteps.has(ev.step) && clampedPlayhead < arrows.length) continue;
+              if (ev.kind === 'DELIVER' && ev.frameIndex !== undefined) arrivedSet.add(ev.frameIndex);
+              if (ev.kind === 'DROP_FRAME' && ev.frameIndex !== undefined) droppedSet.add(ev.frameIndex);
+              if (ev.kind === 'BUFFER_OOO' && ev.frameIndex !== undefined) bufferedSet.add(ev.frameIndex);
+            }
+            // Also reveal accepted chunks directly from arrow deliveries when stepping
+            for (const arr of visibleArrows) {
+              if (arr.kind === 'data' && arr.status === 'normal') arrivedSet.add(arr.frameIndex);
+              if (arr.kind === 'data' && arr.status === 'retransmit') arrivedSet.add(arr.frameIndex);
+              if (arr.kind === 'data' && (arr.status === 'dropped' || arr.status === 'corrupt')) {
+                if (!arrivedSet.has(arr.frameIndex)) droppedSet.add(arr.frameIndex);
+              }
+              if (arr.kind === 'data' && arr.status === 'buffered') bufferedSet.add(arr.frameIndex);
+            }
+            return (
+              <div className="arq-live-tray" aria-live="polite">
+                <div className="arq-live-tray-head">
+                  <div>
+                    <span className="arq-tray-eyebrow">Gungun Received (Live Frame Reassembly)</span>
+                    <div className="arq-tray-sentence">
+                      {sim.chunks.map((c) =>
+                        arrivedSet.has(c.index) ? (
+                          <span key={c.index} className="arq-tray-word ok">{c.text}</span>
+                        ) : (
+                          <span key={c.index} className="arq-tray-word missing">___</span>
+                        ),
+                      )}
+                    </div>
+                  </div>
+                  <div className="arq-tray-metrics">
+                    <span>{arrivedSet.size}/{sim.chunks.length} delivered</span>
+                    <strong>{sim.efficiencyPct}% efficiency</strong>
+                  </div>
+                </div>
+
+                <div className="arq-tray-slots">
+                  {sim.chunks.map((c) => {
+                    const state = arrivedSet.has(c.index)
+                      ? 'delivered'
+                      : bufferedSet.has(c.index)
+                        ? 'buffered'
+                        : droppedSet.has(c.index)
+                          ? 'dropped'
+                          : 'pending';
+                    return (
+                      <div key={c.index} className={`arq-tray-slot ${state}`}>
+                        <span className="arq-slot-seq">{c.seqLabel}</span>
+                        <span className="arq-slot-text">
+                          {state === 'delivered' || state === 'buffered' ? c.text : state === 'dropped' ? 'LOST' : '…'}
+                        </span>
+                        <span className="arq-slot-state">
+                          {state === 'delivered'
+                            ? 'Delivered'
+                            : state === 'buffered'
+                              ? 'Buffered'
+                              : state === 'dropped'
+                                ? 'Dropped'
+                                : 'Waiting'}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
         </div>
 
         {/* Bottom Selected Step Readout */}
@@ -1025,7 +1101,7 @@ export function ArqStudioPage({
           <div className="arq-readout">
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span className="studio-step-pill">{selectedArrow.label}</span>
-              <span style={{ fontSize: '13.5px', color: '#18181b', fontWeight: 500 }}>
+              <span style={{ fontSize: '13.5px', color: '#f4f4f5', fontWeight: 500 }}>
                 {selectedArrow.explanation}
               </span>
             </div>

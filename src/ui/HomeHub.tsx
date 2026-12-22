@@ -30,132 +30,173 @@ function ChapterGlyph({ number }: { number: number }) {
     number <= 2 ? '#38bdf8' : number <= 5 ? '#10b981' : number <= 7 ? '#f59e0b' : '#f43f5e';
   if (number === 1) {
     return (
-      <svg viewBox="0 0 64 40" className="lc-glyph" aria-hidden="true">
-        <line x1="12" y1="20" x2="52" y2="20" stroke={accent} strokeWidth="2.5" strokeLinecap="round" strokeOpacity="0.45" />
-        <circle cx="12" cy="20" r="6" fill="#0d1117" stroke={accent} strokeWidth="2" />
-        <circle cx="52" cy="20" r="6" fill="#0d1117" stroke={accent} strokeWidth="2" />
-        <circle cx="12" cy="20" r="3" fill={accent}>
-          <animate attributeName="cx" values="12;52;12" dur="2.6s" repeatCount="indefinite" />
+      <svg viewBox="0 0 80 44" className="lc-glyph" aria-hidden="true">
+        <line x1="14" y1="22" x2="66" y2="22" stroke={accent} strokeWidth="2.5" strokeLinecap="round" strokeOpacity="0.45" />
+        <rect x="6" y="14" width="16" height="16" rx="4" fill="#0d1117" stroke={accent} strokeWidth="1.8" />
+        <rect x="58" y="14" width="16" height="16" rx="4" fill="#0d1117" stroke={accent} strokeWidth="1.8" />
+        <circle cx="14" cy="22" r="3.5" fill={accent}>
+          <animate attributeName="cx" values="20;60;20" dur="2.4s" repeatCount="indefinite" />
         </circle>
       </svg>
     );
   }
   if (number === 2) {
     return (
-      <svg viewBox="0 0 64 40" className="lc-glyph" aria-hidden="true">
-        {[0, 1, 2, 3].map((i) => (
+      <svg viewBox="0 0 80 44" className="lc-glyph" aria-hidden="true">
+        {[0, 1, 2, 3, 4].map((i) => (
           <rect
             key={i}
-            x={8 + i * 13}
-            y="11"
+            x={9 + i * 13}
+            y="13"
             width="10"
             height="18"
-            rx="3"
-            fill={i === 1 ? 'rgba(244,63,94,0.28)' : 'rgba(56,189,248,0.2)'}
+            rx="2.5"
+            fill={i === 1 ? 'rgba(244,63,94,0.28)' : 'rgba(56,189,248,0.18)'}
             stroke={i === 1 ? '#f43f5e' : accent}
-            strokeWidth="1.6"
+            strokeWidth="1.5"
           />
         ))}
-        <rect x="6" y="7" width="38" height="26" rx="5" fill="none" stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="4 3">
-          <animate attributeName="x" values="6;14;6" dur="3.4s" repeatCount="indefinite" />
+        <rect x="7" y="9" width="40" height="26" rx="5" fill="none" stroke="#38bdf8" strokeWidth="1.6" strokeDasharray="4 3">
+          <animate attributeName="x" values="7;20;7" dur="3.2s" repeatCount="indefinite" />
         </rect>
       </svg>
     );
   }
   if (number === 3) {
     return (
-      <svg viewBox="0 0 64 40" className="lc-glyph" aria-hidden="true">
-        <line x1="32" y1="20" x2="10" y2="9" stroke={accent} strokeOpacity="0.45" strokeWidth="1.8" />
-        <line x1="32" y1="20" x2="54" y2="9" stroke={accent} strokeOpacity="0.45" strokeWidth="1.8" />
-        <line x1="32" y1="20" x2="10" y2="31" stroke={accent} strokeOpacity="0.45" strokeWidth="1.8" />
-        <line x1="32" y1="20" x2="54" y2="31" stroke={accent} strokeOpacity="0.45" strokeWidth="1.8" />
-        <rect x="24" y="13" width="16" height="14" rx="4" fill="#0d1117" stroke={accent} strokeWidth="2" />
-        <circle cx="10" cy="9" r="3.5" fill={accent} />
-        <circle cx="54" cy="9" r="3.5" fill={accent} />
-        <circle cx="10" cy="31" r="3.5" fill={accent} />
-        <circle cx="54" cy="31" r="3.5" fill={accent} />
+      <svg viewBox="0 0 80 44" className="lc-glyph" aria-hidden="true">
+        <line x1="40" y1="22" x2="14" y2="9" stroke={accent} strokeOpacity="0.45" strokeWidth="1.8" />
+        <line x1="40" y1="22" x2="66" y2="9" stroke={accent} strokeOpacity="0.45" strokeWidth="1.8" />
+        <line x1="40" y1="22" x2="14" y2="35" stroke={accent} strokeOpacity="0.45" strokeWidth="1.8" />
+        <line x1="40" y1="22" x2="66" y2="35" stroke={accent} strokeOpacity="0.45" strokeWidth="1.8" />
+        <rect x="30" y="14" width="20" height="16" rx="4" fill="#0d1117" stroke={accent} strokeWidth="2" />
+        <circle cx="40" cy="22" r="2.8" fill={accent}>
+          <animate attributeName="r" values="2.5;4.5;2.5" dur="1.9s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="14" cy="9" r="3.5" fill={accent} />
+        <circle cx="66" cy="9" r="3.5" fill={accent} />
+        <circle cx="14" cy="35" r="3.5" fill={accent} />
+        <circle cx="66" cy="35" r="3.5" fill={accent} />
+      </svg>
+    );
+  }
+  if (number === 4) {
+    return (
+      <svg viewBox="0 0 80 44" className="lc-glyph" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => (
+          <rect
+            key={i}
+            x={8 + i * 17}
+            y="14"
+            width="13"
+            height="16"
+            rx="3"
+            fill={i < 3 ? 'rgba(16,185,129,0.22)' : 'rgba(56,189,248,0.22)'}
+            stroke={i < 3 ? '#10b981' : '#38bdf8'}
+            strokeWidth="1.6"
+          />
+        ))}
+        <line x1="57" y1="8" x2="57" y2="36" stroke="#fafafa" strokeWidth="1.5" strokeDasharray="3 2" opacity="0.65">
+          <animate attributeName="opacity" values="0.3;0.9;0.3" dur="2.2s" repeatCount="indefinite" />
+        </line>
+      </svg>
+    );
+  }
+  if (number === 5) {
+    return (
+      <svg viewBox="0 0 80 44" className="lc-glyph" aria-hidden="true">
+        <line x1="10" y1="22" x2="40" y2="22" stroke="#38bdf8" strokeWidth="2" strokeOpacity="0.45" />
+        <line x1="40" y1="22" x2="70" y2="22" stroke="#10b981" strokeWidth="2" strokeOpacity="0.45" />
+        <circle cx="40" cy="22" r="10" fill="#0d1117" stroke="#f59e0b" strokeWidth="2" />
+        <path d="M36 22 L44 22 M41 19 L44 22 L41 25" stroke="#f59e0b" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+        <circle cx="12" cy="22" r="3.5" fill="#38bdf8">
+          <animate attributeName="cx" values="10;38;70" dur="2.6s" repeatCount="indefinite" />
+          <animate attributeName="fill" values="#38bdf8;#f59e0b;#10b981" dur="2.6s" repeatCount="indefinite" />
+        </circle>
+      </svg>
+    );
+  }
+  if (number === 6) {
+    return (
+      <svg viewBox="0 0 80 44" className="lc-glyph" aria-hidden="true">
+        <rect x="14" y="12" width="40" height="20" rx="4" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" strokeWidth="1.5" />
+        {[0, 1, 2, 3].map((i) => (
+          <rect key={i} x={18 + i * 9} y="16" width="6" height="12" rx="1.5" fill={i === 3 ? '#f43f5e' : '#f59e0b'}>
+            <animate attributeName="opacity" values="0.25;1;0.25" dur="1.8s" begin={`${i * 0.28}s`} repeatCount="indefinite" />
+          </rect>
+        ))}
+        <path d="M58 22 L72 22" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (number === 7) {
+    return (
+      <svg viewBox="0 0 80 44" className="lc-glyph" aria-hidden="true">
+        <line x1="10" y1="14" x2="70" y2="14" stroke="#f59e0b" strokeOpacity="0.3" strokeWidth="2" />
+        <line x1="10" y1="30" x2="70" y2="30" stroke="#38bdf8" strokeOpacity="0.3" strokeWidth="2" />
+        <circle cx="14" cy="14" r="3" fill="#f59e0b">
+          <animate attributeName="cx" values="10;70" dur="1.1s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="14" cy="14" r="3" fill="#f59e0b">
+          <animate attributeName="cx" values="10;70" dur="1.1s" begin="0.55s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="14" cy="30" r="3" fill="#38bdf8">
+          <animate attributeName="cx" values="10;70;10" dur="2.6s" repeatCount="indefinite" />
+        </circle>
+      </svg>
+    );
+  }
+  if (number === 8) {
+    return (
+      <svg viewBox="0 0 80 44" className="lc-glyph" aria-hidden="true">
+        <line x1="18" y1="8" x2="18" y2="36" stroke="#a5b4fc" strokeWidth="2" strokeOpacity="0.5" />
+        <line x1="62" y1="8" x2="62" y2="36" stroke="#10b981" strokeWidth="2" strokeOpacity="0.5" />
+        <line x1="20" y1="13" x2="60" y2="18" stroke="#38bdf8" strokeWidth="1.8" />
+        <line x1="60" y1="22" x2="20" y2="27" stroke="#10b981" strokeWidth="1.8" strokeDasharray="3 2" />
+        <line x1="20" y1="30" x2="60" y2="34" stroke="#a5b4fc" strokeWidth="1.8" />
+        <circle cx="20" cy="13" r="2.8" fill="#38bdf8">
+          <animate attributeName="cx" values="20;60;20" dur="2.2s" repeatCount="indefinite" />
+        </circle>
+      </svg>
+    );
+  }
+  if (number === 9) {
+    return (
+      <svg viewBox="0 0 80 44" className="lc-glyph" aria-hidden="true">
+        <path d="M40 7 L54 12 V22 C54 30 47 35 40 38 C33 35 26 30 26 22 V12 Z" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" strokeWidth="1.8" />
+        <circle cx="10" cy="19" r="3" fill="#f43f5e">
+          <animate attributeName="cx" values="8;26;8" dur="1.9s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="10" cy="27" r="3" fill="#10b981">
+          <animate attributeName="cx" values="8;72" dur="2.4s" repeatCount="indefinite" />
+        </circle>
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 64 40" className="lc-glyph" aria-hidden="true">
-      <path d="M8 28 Q24 8 32 20 T56 12" fill="none" stroke={accent} strokeWidth="2.2" strokeLinecap="round" strokeOpacity="0.55" />
-      <circle cx="8" cy="28" r="4" fill="#0d1117" stroke={accent} strokeWidth="2" />
-      <circle cx="32" cy="20" r="4.5" fill="#0d1117" stroke={accent} strokeWidth="2" />
-      <circle cx="56" cy="12" r="4" fill="#0d1117" stroke={accent} strokeWidth="2" />
-      <circle r="3" fill={accent}>
-        <animateMotion dur="2.8s" repeatCount="indefinite" path="M8 28 Q24 8 32 20 T56 12" />
+    <svg viewBox="0 0 80 44" className="lc-glyph" aria-hidden="true">
+      <circle cx="40" cy="22" r="5" fill="#10b981" />
+      <circle cx="40" cy="22" r="10" fill="none" stroke="#38bdf8" strokeWidth="1.6" opacity="0.7">
+        <animate attributeName="r" values="6;18" dur="2.2s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0.9;0" dur="2.2s" repeatCount="indefinite" />
+      </circle>
+      <circle cx="40" cy="22" r="10" fill="none" stroke="#10b981" strokeWidth="1.6" opacity="0.7">
+        <animate attributeName="r" values="6;18" dur="2.2s" begin="1.1s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0.9;0" dur="2.2s" begin="1.1s" repeatCount="indefinite" />
       </circle>
     </svg>
   );
 }
 
-/** Live animated background topology inside the full-bleed Hero */
+/** Custom Nano Banana isometric fiber-optic hardware artwork with ambient motion */
 function LiveHeroNetwork() {
   return (
-    <svg className="lc-hero-net" viewBox="0 0 560 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <filter id="glowCyan" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="4" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-        <filter id="glowGreen" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="4" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
-
-      {/* Links */}
-      <g stroke="rgba(255,255,255,0.12)" strokeWidth="2" fill="none">
-        <path id="p1" d="M 60 80 C 140 80, 140 160, 220 160" />
-        <path id="p2" d="M 60 240 C 140 240, 140 160, 220 160" />
-        <path id="p3" d="M 220 160 L 340 160" stroke="rgba(56,189,248,0.28)" strokeWidth="2.5" />
-        <path id="p4" d="M 340 160 C 420 160, 420 80, 500 80" />
-        <path id="p5" d="M 340 160 C 420 160, 420 240, 500 240" />
-        <path id="p6" d="M 220 160 C 260 40, 300 40, 340 160" strokeDasharray="5 5" stroke="rgba(245,158,11,0.25)" />
-      </g>
-
-      {/* Animated live packets moving continuously */}
-      <circle r="5" fill="#10b981" filter="url(#glowGreen)">
-        <animateMotion dur="2.8s" repeatCount="indefinite" path="M 60 80 C 140 80, 140 160, 220 160 L 340 160 C 420 160, 420 80, 500 80" />
-      </circle>
-      <circle r="4.5" fill="#38bdf8" filter="url(#glowCyan)">
-        <animateMotion dur="3.4s" begin="0.8s" repeatCount="indefinite" path="M 500 240 C 420 240, 420 160, 340 160 L 220 160 C 140 160, 140 240, 60 240" />
-      </circle>
-      <circle r="4" fill="#f59e0b">
-        <animateMotion dur="3.1s" begin="1.4s" repeatCount="indefinite" path="M 220 160 C 260 40, 300 40, 340 160" />
-      </circle>
-      <circle r="3.5" fill="#a5b4fc" filter="url(#glowCyan)">
-        <animateMotion dur="4.2s" begin="0.2s" repeatCount="indefinite" path="M 60 240 C 140 240, 140 160, 220 160 L 340 160 C 420 160, 420 80, 500 80" />
-      </circle>
-
-      {/* Nodes */}
-      <g>
-        <rect x="34" y="54" width="52" height="52" rx="14" fill="#0d1118" stroke="rgba(16,185,129,0.55)" strokeWidth="1.8" />
-        <text x="60" y="84" textAnchor="middle" fill="#6ee7b7" fontSize="11" fontWeight="800" fontFamily="monospace">HOST</text>
-
-        <rect x="34" y="214" width="52" height="52" rx="14" fill="#0d1118" stroke="rgba(165,180,252,0.45)" strokeWidth="1.8" />
-        <text x="60" y="244" textAnchor="middle" fill="#c7d2fe" fontSize="11" fontWeight="800" fontFamily="monospace">LAP</text>
-
-        <circle cx="220" cy="160" r="30" fill="#0d1118" stroke="rgba(56,189,248,0.65)" strokeWidth="2.2" />
-        <text x="220" y="164" textAnchor="middle" fill="#7dd3fc" fontSize="10" fontWeight="800" fontFamily="monospace">SWITCH</text>
-
-        <circle cx="340" cy="160" r="32" fill="#0d1118" stroke="rgba(245,158,11,0.65)" strokeWidth="2.2" />
-        <text x="340" y="164" textAnchor="middle" fill="#fde68a" fontSize="10" fontWeight="800" fontFamily="monospace">ROUTER</text>
-
-        <rect x="474" y="54" width="52" height="52" rx="14" fill="#0d1118" stroke="rgba(16,185,129,0.55)" strokeWidth="1.8" />
-        <text x="500" y="84" textAnchor="middle" fill="#6ee7b7" fontSize="11" fontWeight="800" fontFamily="monospace">SRV</text>
-
-        <rect x="474" y="214" width="52" height="52" rx="14" fill="#0d1118" stroke="rgba(56,189,248,0.45)" strokeWidth="1.8" />
-        <text x="500" y="244" textAnchor="middle" fill="#7dd3fc" fontSize="11" fontWeight="800" fontFamily="monospace">DNS</text>
-      </g>
-    </svg>
+    <div className="lc-hero-art-wrap" aria-hidden="true">
+      <img src="/hero-network.jpg" alt="" className="lc-hero-art-img" />
+      <div className="lc-hero-art-vignette" />
+      <div className="lc-hero-art-pulse p1" />
+      <div className="lc-hero-art-pulse p2" />
+    </div>
   );
 }
 
