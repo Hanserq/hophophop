@@ -23,6 +23,7 @@ export function parseTopologyFromJson(raw: string): { ok: true; topology: Topolo
     return { ok: false, error: 'Topology must contain devices[] and links[] arrays.' };
   }
   const deviceIds = new Set<string>();
+  const devicePorts = new Map<string, Set<string>>();
   for (const dev of obj.devices) {
     if (!dev.id || !dev.name || !dev.type || !Array.isArray(dev.ports)) {
       return { ok: false, error: `Device entry is missing required fields (id/name/type/ports).` };
@@ -31,9 +32,29 @@ export function parseTopologyFromJson(raw: string): { ok: true; topology: Topolo
       return { ok: false, error: `Duplicate device id: ${dev.id}` };
     }
     deviceIds.add(dev.id);
+    const portIds = new Set<string>();
+    for (const port of dev.ports) {
+      if (!port?.id || typeof port.id !== 'string') {
+        return { ok: false, error: `Device ${dev.id} has a port missing id.` };
+      }
+      if (portIds.has(port.id)) {
+        return { ok: false, error: `Duplicate port id "${port.id}" on device ${dev.id}.` };
+      }
+      portIds.add(port.id);
+    }
+    devicePorts.set(dev.id, portIds);
     for (const iface of dev.interfaces ?? []) {
+      if (!iface?.portId || !portIds.has(iface.portId)) {
+        return { ok: false, error: `Interface references unknown port "${iface?.portId}" on device ${dev.id}.` };
+      }
       if (!isValidIpv4(iface.ip)) {
         return { ok: false, error: `Invalid IPv4 "${iface.ip}" on device ${dev.id}.` };
+      }
+      if (!Number.isInteger(iface.prefixLength) || iface.prefixLength < 0 || iface.prefixLength > 32) {
+        return { ok: false, error: `Invalid CIDR prefixLength "${iface.prefixLength}" on device ${dev.id}:${iface.portId} (expected integer 0..32).` };
+      }
+      if (iface.defaultGateway !== undefined && iface.defaultGateway !== '' && !isValidIpv4(iface.defaultGateway)) {
+        return { ok: false, error: `Invalid defaultGateway "${iface.defaultGateway}" on device ${dev.id}:${iface.portId}.` };
       }
     }
     if (dev.staticRoutes !== undefined) {
@@ -50,8 +71,8 @@ export function parseTopologyFromJson(raw: string): { ok: true; topology: Topolo
         if (route.nextHopIp && !isValidIpv4(route.nextHopIp)) {
           return { ok: false, error: `Invalid static route nextHopIp "${route.nextHopIp}" on device ${dev.id}.` };
         }
-        if (!route.egressPortId) {
-          return { ok: false, error: `Static route ${route.id} on device ${dev.id} is missing egressPortId.` };
+        if (!route.egressPortId || !portIds.has(route.egressPortId)) {
+          return { ok: false, error: `Static route ${route.id} on device ${dev.id} references unknown egressPortId "${route.egressPortId}".` };
         }
       }
     }
@@ -114,12 +135,23 @@ export function parseTopologyFromJson(raw: string): { ok: true; topology: Topolo
       }
     }
   }
+  const linkIds = new Set<string>();
   for (const link of obj.links) {
-    if (!link.id || !link.a?.deviceId || !link.b?.deviceId) {
+    if (!link.id || !link.a?.deviceId || !link.a?.portId || !link.b?.deviceId || !link.b?.portId) {
       return { ok: false, error: `Link entry is missing endpoint data.` };
     }
+    if (linkIds.has(link.id)) {
+      return { ok: false, error: `Duplicate link id: ${link.id}` };
+    }
+    linkIds.add(link.id);
     if (!deviceIds.has(link.a.deviceId) || !deviceIds.has(link.b.deviceId)) {
       return { ok: false, error: `Link ${link.id} references an unknown device.` };
+    }
+    if (!devicePorts.get(link.a.deviceId)?.has(link.a.portId)) {
+      return { ok: false, error: `Link ${link.id} references unknown port "${link.a.portId}" on device ${link.a.deviceId}.` };
+    }
+    if (!devicePorts.get(link.b.deviceId)?.has(link.b.portId)) {
+      return { ok: false, error: `Link ${link.id} references unknown port "${link.b.portId}" on device ${link.b.deviceId}.` };
     }
     if (!Number.isFinite(link.bandwidthBps) || link.bandwidthBps <= 0) {
       return { ok: false, error: `Link ${link.id} has invalid bandwidthBps.` };

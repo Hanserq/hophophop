@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  BookOpen,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -43,6 +44,7 @@ export function LearnPanel({
   onSendAction,
   onToggleStream,
   onOpenArqStudio,
+  onOpenLearnMore,
   onUpdateLink,
   onCheck,
   onNext,
@@ -64,6 +66,7 @@ export function LearnPanel({
   onSendAction: (kind: 'send' | 'ping' | 'https' | 'dhcp' | 'dns' | 'ssh') => void;
   onToggleStream: () => void;
   onOpenArqStudio: () => void;
+  onOpenLearnMore?: () => void;
   onUpdateLink: (linkId: string, patch: { bandwidthBps?: number; delayMs?: number }) => void;
   onCheck: () => void;
   onNext: () => void;
@@ -283,6 +286,11 @@ export function LearnPanel({
             </div>
 
             <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+              {onOpenLearnMore && (
+                <button className="btn btn-sm" onClick={onOpenLearnMore} title="Open deep theory, worked examples, diagrams & quiz">
+                  <BookOpen size={13} /> Learn More
+                </button>
+              )}
               <button className="btn btn-icon btn-sm" onClick={() => setShowHint((h) => !h)} title="Toggle hint">
                 <Lightbulb size={15} color="#b45309" />
               </button>

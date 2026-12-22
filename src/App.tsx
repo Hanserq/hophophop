@@ -23,8 +23,17 @@ import {
   grantXp,
   loadProgress,
   PlayerProgress,
+  recordChallengeAttempt,
+  recordQuizResult,
+  recordSkillOutcome,
   saveProgress,
 } from './app/progress.ts';
+import {
+  ChallengeArchetypeId,
+  ChallengeGradeResult,
+  ChallengeInstance,
+  generateChallenge,
+} from './engine/challengeSandbox.ts';
 import { formatMs } from './engine/ip.ts';
 import {
   getStartingLessonForLevel,
@@ -33,6 +42,7 @@ import {
   LearnEvidence,
   StartingLevel,
 } from './engine/learnCourse.ts';
+import { getLessonContent, SKILL_CATALOG } from './engine/lessonContent.ts';
 import {
   DNS_DHCP_TARGET,
   evaluateStage,
@@ -61,8 +71,12 @@ import { decodeTopologyFromHash } from './engine/serialization.ts';
 import { NetworkSimulator } from './engine/simulator.ts';
 import { CameraPreset, CampusScene, SelectionState, ToolMode } from './scene/campusScene.ts';
 import { ArqStudioPage } from './ui/ArqStudioPage.tsx';
+import { ChallengeActivePanel, ChallengeSandboxHub } from './ui/ChallengeSandboxPage.tsx';
+import { CompletionSummary } from './ui/CompletionSummary.tsx';
 import { CurriculumModal } from './ui/CurriculumModal.tsx';
+import { HomeHub } from './ui/HomeHub.tsx';
 import { InspectorDrawer, InspectorTab } from './ui/InspectorDrawer.tsx';
+import { LearnMoreDrawer } from './ui/LearnMoreDrawer.tsx';
 import { LearnPanel } from './ui/LearnPanel.tsx';
 import { LevelGateModal } from './ui/LevelGateModal.tsx';
 import { MissionBanner } from './ui/MissionBanner.tsx';
@@ -72,9 +86,9 @@ import { ProfilePopover } from './ui/ProfilePopover.tsx';
 import { SaveLoadModal } from './ui/SaveLoadModal.tsx';
 import { SimplePanel } from './ui/SimplePanel.tsx';
 
-type AppMode = 'learn' | 'mission' | 'sandbox';
+type AppMode = 'learn' | 'mission' | 'sandbox' | 'challenge';
 type ViewMode = 'simple' | 'advanced';
-type AppPage = 'campus' | 'arq';
+type AppPage = 'home' | 'campus' | 'arq' | 'challenges';
 
 const CAMERA_PRESET_LABELS: { id: CameraPreset; label: string }[] = [
   { id: 'overview', label: 'Overview' },
@@ -105,8 +119,8 @@ export function App() {
   }
 
   const [snapshot, setSnapshot] = useState<EngineSnapshot>(() => simRef.current!.getSnapshot(260));
-  const [mode, setMode] = useState<AppMode>('mission');
-  const [page, setPage] = useState<AppPage>('campus');
+  const [mode, setMode] = useState<AppMode>(() => (window.location.hash.startsWith('#topo=') ? 'sandbox' : 'learn'));
+  const [page, setPage] = useState<AppPage>(() => (window.location.hash.startsWith('#topo=') ? 'campus' : 'home'));
   const [viewMode, setViewMode] = useState<ViewMode>('simple');
   const viewModeRef = useRef<ViewMode>('simple');
   viewModeRef.current = viewMode;
@@ -133,21 +147,30 @@ export function App() {
   });
 
   const [showOnboarding, setShowOnboarding] = useState(false);
-  const [showLevelGate, setShowLevelGate] = useState(() => !window.location.hash.startsWith('#topo=') && !loadProgress().levelPicked);
+  const [showLevelGate, setShowLevelGate] = useState(false);
   const [showCurriculum, setShowCurriculum] = useState(false);
   const [showSaveLoad, setShowSaveLoad] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+  const [showLearnMore, setShowLearnMore] = useState(false);
+  const [showCompletion, setShowCompletion] = useState(false);
   const [bannerMinimized, setBannerMinimized] = useState(false);
   const [progress, setProgress] = useState<PlayerProgress>(() => loadProgress());
   const [learnChapterIdx, setLearnChapterIdx] = useState(0);
   const [learnStepIdx, setLearnStepIdx] = useState(0);
   const [learnCheck, setLearnCheck] = useState<LearnCheckResult | null>(null);
   const [learnSentCount, setLearnSentCount] = useState(0);
+  // Challenge Sandbox state
+  const [activeChallenge, setActiveChallenge] = useState<ChallengeInstance | null>(null);
+  const [challengeGrade, setChallengeGrade] = useState<ChallengeGradeResult | null>(null);
+  const [challengeHints, setChallengeHints] = useState(0);
+  const [challengeArqChoice, setChallengeArqChoice] = useState<string | undefined>(undefined);
+  const challengeStartMsRef = useRef<number>(Date.now());
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
 
   const activeLearnChapter = LEARN_CHAPTERS[Math.min(learnChapterIdx, LEARN_CHAPTERS.length - 1)];
   const activeLearnStep = activeLearnChapter.steps[Math.min(learnStepIdx, activeLearnChapter.steps.length - 1)];
+  const activeLearnRich = getLessonContent(activeLearnStep.id);
   const learnUi = mode === 'learn' ? activeLearnStep.ui : null;
 
   useEffect(() => {
@@ -471,6 +494,13 @@ export function App() {
   const handleSelectMission = useCallback(
     (id: MissionId) => {
       const mission = CAMPAIGN_MISSIONS.find((m) => m.id === id) ?? CAMPAIGN_MISSIONS[0];
+      setShowCompletion(false);
+      setShowLearnMore(false);
+      setPage('campus');
+      setProgress((prev) => ({
+        ...prev,
+        lastActive: { page: 'campus', mode: 'mission', missionId: id, updatedAt: Date.now() },
+      }));
       loadTopology(mission.createStartTopology(), 'mission', `Loaded "${mission.title}".`, {
         keepPassed: true,
         missionId: mission.id,
@@ -479,6 +509,64 @@ export function App() {
     [loadTopology],
   );
 
+  const handleLaunchChallenge = useCallback(
+    (id: ChallengeArchetypeId, seed: number) => {
+      const ch = generateChallenge(id, seed);
+      setActiveChallenge(ch);
+      setChallengeGrade(null);
+      setChallengeHints(0);
+      setChallengeArqChoice(undefined);
+      setShowCompletion(false);
+      setShowLearnMore(false);
+      challengeStartMsRef.current = Date.now();
+      setProgress((prev) => ({
+        ...prev,
+        lastActive: { page: 'campus', mode: 'challenge', challengeId: id, challengeSeed: seed, updatedAt: Date.now() },
+      }));
+      if (ch.kind === 'campus') {
+        const topo = ch.createStartTopology();
+        setPage('campus');
+        simRef.current!.reset(topo);
+        playbackRef.current!.setPaused(false);
+        setPaused(false);
+        setMode('challenge');
+        setSelection(null);
+        setSelectedTrace(null);
+        setViewMode('advanced');
+        setRightOpen(true);
+        setTimeout(() => sceneRef.current?.focusOnDevices(topo.devices), 40);
+        syncSnapshot();
+      } else {
+        setMode('challenge');
+        setPage('arq');
+      }
+      notify(`Challenge started: ${ch.title}`);
+    },
+    [notify, syncSnapshot],
+  );
+
+  const handleCheckChallenge = () => {
+    if (!activeChallenge) return;
+    const elapsedSec = Math.max(1, Math.round((Date.now() - challengeStartMsRef.current) / 1000));
+    const grade = activeChallenge.evaluate(simRef.current!.getTopology(), {
+      arqChoiceId: challengeArqChoice,
+    });
+    setChallengeGrade(grade);
+    setProgress((prev) => {
+      let next = recordChallengeAttempt(prev, activeChallenge.id, activeChallenge.seed, grade.passed, elapsedSec, challengeHints);
+      for (const sk of activeChallenge.skills) {
+        next = recordSkillOutcome(next, sk, grade.passed);
+      }
+      return next;
+    });
+    if (grade.passed) {
+      awardXp(`challenge-${activeChallenge.id}`, 250, `Solved Challenge: ${activeChallenge.title}`);
+      notify(`Challenge solved! ${grade.headline}`);
+    } else {
+      notify(grade.headline);
+    }
+  };
+
   const loadLearnStep = useCallback(
     (chIdx: number, stIdx: number, useExample = false) => {
       const ch = LEARN_CHAPTERS[Math.min(chIdx, LEARN_CHAPTERS.length - 1)];
@@ -486,6 +574,7 @@ export function App() {
       setLearnChapterIdx(chIdx);
       setLearnStepIdx(stIdx);
       setLearnCheck(null);
+      setShowCompletion(false);
       setLearnSentCount(0);
       setPage('campus');
       const topo = useExample ? st.createExampleTopology() : st.createStartTopology();
@@ -498,6 +587,10 @@ export function App() {
       setToolMode('select');
       setRightOpen(st.ui.showRightPanel !== 'none');
       setViewMode(st.ui.showRightPanel === 'advanced' ? 'advanced' : 'simple');
+      setProgress((prev) => ({
+        ...prev,
+        lastActive: { page: 'campus', mode: 'learn', chapterIdx: chIdx, stepIdx: stIdx, updatedAt: Date.now() },
+      }));
       // Auto-focus camera straight onto the active lesson's devices (user stays free to move after!)
       setTimeout(() => sceneRef.current?.focusOnDevices(topo.devices), 40);
       syncSnapshot();
@@ -505,6 +598,36 @@ export function App() {
     },
     [notify, syncSnapshot],
   );
+
+  const handleResume = useCallback(() => {
+    const la = progress.lastActive;
+    if (!la || la.page === 'home') {
+      loadLearnStep(learnChapterIdx, learnStepIdx);
+      return;
+    }
+    if (la.page === 'arq') {
+      setPage('arq');
+      return;
+    }
+    if (la.page === 'challenges') {
+      setPage('challenges');
+      return;
+    }
+    if (la.mode === 'challenge' && la.challengeId) {
+      handleLaunchChallenge(la.challengeId, la.challengeSeed ?? 42);
+      return;
+    }
+    if (la.mode === 'sandbox') {
+      setPage('campus');
+      loadTopology(createSandboxTopology(), 'sandbox', 'Resumed Free Sandbox.', { keepPassed: true });
+      return;
+    }
+    if (la.mode === 'mission' && la.missionId) {
+      handleSelectMission(la.missionId as MissionId);
+      return;
+    }
+    loadLearnStep(la.chapterIdx ?? 0, la.stepIdx ?? 0);
+  }, [handleLaunchChallenge, handleSelectMission, learnChapterIdx, learnStepIdx, loadLearnStep, loadTopology, progress.lastActive]);
 
   const handlePickStartingLevel = useCallback(
     (level: StartingLevel) => {
@@ -539,13 +662,23 @@ export function App() {
     };
     const res = activeLearnStep.verify(simRef.current!.getTopology(), ev);
     setLearnCheck(res);
+    setProgress((prev) => {
+      const skill = activeLearnRich?.skill;
+      let next: PlayerProgress = res.passed
+        ? {
+            ...prev,
+            completedLearnSteps: prev.completedLearnSteps.includes(activeLearnStep.id)
+              ? prev.completedLearnSteps
+              : [...prev.completedLearnSteps, activeLearnStep.id],
+          }
+        : prev;
+      if (skill) {
+        next = recordSkillOutcome(next, skill, res.passed, activeLearnStep.id);
+      }
+      return next;
+    });
     if (res.passed) {
-      setProgress((prev) => ({
-        ...prev,
-        completedLearnSteps: prev.completedLearnSteps.includes(activeLearnStep.id)
-          ? prev.completedLearnSteps
-          : [...prev.completedLearnSteps, activeLearnStep.id],
-      }));
+      setShowCompletion(true);
       if (activeLearnStep.xp > 0) {
         awardXp(`learn-${activeLearnStep.id}`, activeLearnStep.xp, `Lesson ${activeLearnStep.stepLabel}: ${activeLearnStep.title}`);
       }
@@ -890,6 +1023,16 @@ export function App() {
 
         <div className="segmented" aria-label="Workspace page">
           <button
+            className={page === 'home' ? 'active' : ''}
+            onClick={() => {
+              setPage('home');
+              setShowLearnMore(false);
+              setShowCompletion(false);
+            }}
+          >
+            Home
+          </button>
+          <button
             className={page === 'campus' && mode === 'learn' ? 'active' : ''}
             onClick={() => loadLearnStep(learnChapterIdx, learnStepIdx)}
           >
@@ -902,27 +1045,51 @@ export function App() {
               if (mode !== 'mission') handleSelectMission(activeMissionId);
             }}
           >
-            Mission
+            Missions
+          </button>
+          <button
+            className={page === 'arq' ? 'active' : ''}
+            onClick={() => {
+              setPage('arq');
+              setShowLearnMore(false);
+              setProgress((prev) => ({
+                ...prev,
+                lastActive: { page: 'arq', updatedAt: Date.now() },
+              }));
+            }}
+            title="Full-page Data Communication & ARQ Ladder Diagram Studio"
+          >
+            <Layers size={12} style={{ verticalAlign: '-1px', marginRight: '4px' }} />
+            ARQ Studio
           </button>
           <button
             className={page === 'campus' && mode === 'sandbox' ? 'active' : ''}
             onClick={() => {
               setPage('campus');
-              loadTopology(createSandboxTopology(), 'sandbox', 'Switched to Open Campus Sandbox.', { keepPassed: true });
+              setShowLearnMore(false);
+              setProgress((prev) => ({
+                ...prev,
+                lastActive: { page: 'campus', mode: 'sandbox', updatedAt: Date.now() },
+              }));
+              loadTopology(createSandboxTopology(), 'sandbox', 'Switched to Free Sandbox.', { keepPassed: true });
             }}
           >
-            Sandbox
+            Free Sandbox
           </button>
-          {(!learnUi || learnUi.showArqButton) && (
-            <button
-              className={page === 'arq' ? 'active' : ''}
-              onClick={() => setPage('arq')}
-              title="Full-page Data Communication & ARQ Ladder Diagram Studio"
-            >
-              <Layers size={12} style={{ verticalAlign: '-1px', marginRight: '4px' }} />
-              ARQ Studio
-            </button>
-          )}
+          <button
+            className={page === 'challenges' || (page === 'campus' && mode === 'challenge') ? 'active' : ''}
+            onClick={() => {
+              setPage('challenges');
+              setShowLearnMore(false);
+              setProgress((prev) => ({
+                ...prev,
+                lastActive: { page: 'challenges', updatedAt: Date.now() },
+              }));
+            }}
+            title="Hard, seeded, multi-constraint Challenge Sandbox"
+          >
+            Challenges
+          </button>
         </div>
 
         {page === 'campus' && (!learnUi || learnUi.showViewToggle) && (
@@ -1001,17 +1168,89 @@ export function App() {
         </div>
       </header>
 
+      {/* Unified LearnComps Home Hub */}
+      {page === 'home' && (
+        <HomeHub
+          progress={progress}
+          completedMissions={CAMPAIGN_MISSIONS.filter((m) => m.stages.every((s) => passedStages[s.id])).length}
+          onResume={handleResume}
+          onOpenLearnStep={(ci, si) => loadLearnStep(ci, si)}
+          onOpenMissions={() => handleSelectMission(activeMissionId)}
+          onOpenArqStudio={() => {
+            setPage('arq');
+            setProgress((prev) => ({ ...prev, lastActive: { page: 'arq', updatedAt: Date.now() } }));
+          }}
+          onOpenFreeSandbox={() => {
+            setPage('campus');
+            setProgress((prev) => ({ ...prev, lastActive: { page: 'campus', mode: 'sandbox', updatedAt: Date.now() } }));
+            loadTopology(createSandboxTopology(), 'sandbox', 'Opened Free Sandbox.', { keepPassed: true });
+          }}
+          onOpenChallengeHub={() => {
+            setPage('challenges');
+            setProgress((prev) => ({ ...prev, lastActive: { page: 'challenges', updatedAt: Date.now() } }));
+          }}
+          onOpenRoadmap={() => setShowCurriculum(true)}
+        />
+      )}
+
+      {/* Challenge Sandbox Hub */}
+      {page === 'challenges' && (
+        <ChallengeSandboxHub
+          history={progress.challengeHistory}
+          onLaunchChallenge={handleLaunchChallenge}
+          onBackHome={() => setPage('home')}
+        />
+      )}
+
       {/* Full-Page ARQ & Data-Link Ladder Studio */}
       {page === 'arq' && (
-        <ArqStudioPage
-          completedStages={{
-            'day-1': progress.awardedKeys.includes('arq-day-1'),
-            'day-2': progress.awardedKeys.includes('arq-day-2'),
-            'day-3': progress.awardedKeys.includes('arq-day-3'),
-            'day-4': progress.awardedKeys.includes('arq-day-4'),
+        <>
+          <ArqStudioPage
+            completedStages={{
+              'day-1': progress.awardedKeys.includes('arq-day-1'),
+              'day-2': progress.awardedKeys.includes('arq-day-2'),
+              'day-3': progress.awardedKeys.includes('arq-day-3'),
+              'day-4': progress.awardedKeys.includes('arq-day-4'),
+            }}
+            onCompleteStage={(stageId, xp, title) => awardXp(`arq-${stageId}`, xp, title)}
+            onBackToCampus={() => setPage('campus')}
+          />
+          {mode === 'challenge' && activeChallenge && activeChallenge.kind === 'arq' && (
+            <ChallengeActivePanel
+              challenge={activeChallenge}
+              lastGrade={challengeGrade}
+              hintsRevealed={challengeHints}
+              arqChoiceId={challengeArqChoice}
+              onPickArqChoice={setChallengeArqChoice}
+              onRevealHint={() => setChallengeHints((h) => Math.min(activeChallenge.hints.length, h + 1))}
+              onCheck={handleCheckChallenge}
+              onReset={() => handleLaunchChallenge(activeChallenge.id, activeChallenge.seed)}
+              onExit={() => {
+                setActiveChallenge(null);
+                setMode('learn');
+                setPage('challenges');
+              }}
+            />
+          )}
+        </>
+      )}
+
+      {/* Active Campus Challenge Panel */}
+      {page === 'campus' && mode === 'challenge' && activeChallenge && activeChallenge.kind === 'campus' && (
+        <ChallengeActivePanel
+          challenge={activeChallenge}
+          lastGrade={challengeGrade}
+          hintsRevealed={challengeHints}
+          arqChoiceId={challengeArqChoice}
+          onPickArqChoice={setChallengeArqChoice}
+          onRevealHint={() => setChallengeHints((h) => Math.min(activeChallenge.hints.length, h + 1))}
+          onCheck={handleCheckChallenge}
+          onReset={() => handleLaunchChallenge(activeChallenge.id, activeChallenge.seed)}
+          onExit={() => {
+            setActiveChallenge(null);
+            setMode('learn');
+            setPage('challenges');
           }}
-          onCompleteStage={(stageId, xp, title) => awardXp(`arq-${stageId}`, xp, title)}
-          onBackToCampus={() => setPage('campus')}
         />
       )}
 
@@ -1154,10 +1393,50 @@ export function App() {
             syncSnapshot();
           }}
           onOpenArqStudio={() => setPage('arq')}
+          onOpenLearnMore={activeLearnRich ? () => setShowLearnMore((s) => !s) : undefined}
           onUpdateLink={handleUpdateLink}
           onCheck={handleCheckLearnStep}
           onNext={handleNextLearnStep}
           onShowExample={() => loadLearnStep(learnChapterIdx, learnStepIdx, true)}
+        />
+      )}
+
+      {/* Progressive-disclosure Learn More drawer (theory, worked examples, SVG diagrams, quiz) */}
+      {page === 'campus' && mode === 'learn' && showLearnMore && activeLearnRich && (
+        <LearnMoreDrawer
+          title={activeLearnStep.title}
+          stepLabel={activeLearnStep.stepLabel}
+          content={activeLearnRich}
+          onQuizAnswer={(quizId, passed) => {
+            setProgress((prev) => recordQuizResult(prev, quizId, activeLearnRich.skill, passed, activeLearnStep.id));
+            if (passed) {
+              awardXp(`quiz-${quizId}`, 25, `Mastery check: ${activeLearnStep.stepLabel}`);
+            }
+          }}
+          onClose={() => setShowLearnMore(false)}
+        />
+      )}
+
+      {/* Completion Summary card after passing a Learn lesson */}
+      {page === 'campus' && mode === 'learn' && showCompletion && (
+        <CompletionSummary
+          title={`Lesson ${activeLearnStep.stepLabel} Passed!`}
+          accomplished={learnCheck?.detail || 'Verified on the live deterministic simulator.'}
+          takeaway={activeLearnRich?.takeaway ?? activeLearnStep.concept}
+          xpEarned={activeLearnStep.xp}
+          skillLabel={SKILL_CATALOG.find((s) => s.id === activeLearnRich?.skill)?.shortLabel}
+          hasNext={learnStepIdx < activeLearnChapter.steps.length - 1 || learnChapterIdx < LEARN_CHAPTERS.length - 1}
+          nextLabel="Next Lesson"
+          onReview={() => setShowLearnMore(true)}
+          onNext={() => {
+            setShowCompletion(false);
+            if (learnStepIdx < activeLearnChapter.steps.length - 1 || learnChapterIdx < LEARN_CHAPTERS.length - 1) {
+              handleNextLearnStep();
+            } else {
+              setPage('home');
+            }
+          }}
+          onClose={() => setShowCompletion(false)}
         />
       )}
 

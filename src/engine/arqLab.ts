@@ -409,14 +409,15 @@ export function simulateArqProtocol(params: {
     push('COMPLETE', `Stop-and-Wait ARQ delivered all ${total}/${total} frames reliably (${retransmissions} retransmissions).`);
   } else if (protocol === 'go-back-n') {
     let base = 0;
-    let firstRound = true;
+    const sentOnce = new Set<number>();
     while (base < total) {
       const winEnd = Math.min(total - 1, base + windowSize - 1);
       const sentInBatch: number[] = [];
       for (let i = base; i <= winEnd; i++) {
         const c = chunks[i];
         totalTransmissions += 1;
-        const isRetx = !firstRound;
+        const isRetx = sentOnce.has(i);
+        sentOnce.add(i);
         if (isRetx) retransmissions += 1;
         sentInBatch.push(i);
         push(
@@ -425,7 +426,6 @@ export function simulateArqProtocol(params: {
           { frameIndex: i, seqLabel: c.seqLabel, text: c.text, senderWindow: [base, winEnd] },
         );
       }
-      firstRound = false;
 
       let failedAt: number | null = null;
       let expected = base;
@@ -515,7 +515,6 @@ export function simulateArqProtocol(params: {
         seqLabel: `ACK ${winEnd + 1}`,
       });
       base = winEnd + 1;
-      firstRound = true;
     }
     push(
       'COMPLETE',
