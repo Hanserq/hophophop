@@ -1170,36 +1170,40 @@ export function App() {
 
       {/* Unified LearnComps Home Hub */}
       {page === 'home' && (
-        <HomeHub
-          progress={progress}
-          completedMissions={CAMPAIGN_MISSIONS.filter((m) => m.stages.every((s) => passedStages[s.id])).length}
-          onResume={handleResume}
-          onOpenLearnStep={(ci, si) => loadLearnStep(ci, si)}
-          onOpenMissions={() => handleSelectMission(activeMissionId)}
-          onOpenArqStudio={() => {
-            setPage('arq');
-            setProgress((prev) => ({ ...prev, lastActive: { page: 'arq', updatedAt: Date.now() } }));
-          }}
-          onOpenFreeSandbox={() => {
-            setPage('campus');
-            setProgress((prev) => ({ ...prev, lastActive: { page: 'campus', mode: 'sandbox', updatedAt: Date.now() } }));
-            loadTopology(createSandboxTopology(), 'sandbox', 'Opened Free Sandbox.', { keepPassed: true });
-          }}
-          onOpenChallengeHub={() => {
-            setPage('challenges');
-            setProgress((prev) => ({ ...prev, lastActive: { page: 'challenges', updatedAt: Date.now() } }));
-          }}
-          onOpenRoadmap={() => setShowCurriculum(true)}
-        />
+        <div key="view-home" className="lc-view-enter">
+          <HomeHub
+            progress={progress}
+            completedMissions={CAMPAIGN_MISSIONS.filter((m) => m.stages.every((s) => passedStages[s.id])).length}
+            onResume={handleResume}
+            onOpenLearnStep={(ci, si) => loadLearnStep(ci, si)}
+            onOpenMissions={() => handleSelectMission(activeMissionId)}
+            onOpenArqStudio={() => {
+              setPage('arq');
+              setProgress((prev) => ({ ...prev, lastActive: { page: 'arq', updatedAt: Date.now() } }));
+            }}
+            onOpenFreeSandbox={() => {
+              setPage('campus');
+              setProgress((prev) => ({ ...prev, lastActive: { page: 'campus', mode: 'sandbox', updatedAt: Date.now() } }));
+              loadTopology(createSandboxTopology(), 'sandbox', 'Opened Free Sandbox.', { keepPassed: true });
+            }}
+            onOpenChallengeHub={() => {
+              setPage('challenges');
+              setProgress((prev) => ({ ...prev, lastActive: { page: 'challenges', updatedAt: Date.now() } }));
+            }}
+            onOpenRoadmap={() => setShowCurriculum(true)}
+          />
+        </div>
       )}
 
       {/* Challenge Sandbox Hub */}
       {page === 'challenges' && (
-        <ChallengeSandboxHub
-          history={progress.challengeHistory}
-          onLaunchChallenge={handleLaunchChallenge}
-          onBackHome={() => setPage('home')}
-        />
+        <div key="view-challenges" className="lc-view-enter">
+          <ChallengeSandboxHub
+            history={progress.challengeHistory}
+            onLaunchChallenge={handleLaunchChallenge}
+            onBackHome={() => setPage('home')}
+          />
+        </div>
       )}
 
       {/* Full-Page ARQ & Data-Link Ladder Studio */}

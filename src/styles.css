@@ -3829,3 +3829,324 @@ select:focus-visible {
     transition: none !important;
   }
 }
+
+/* =========================================================================
+   FULL-BLEED VISUAL HOME, LIVE HERO NETWORK & SMOOTH VIEW TRANSITIONS
+   ========================================================================= */
+
+@keyframes lcViewEnter {
+  from { opacity: 0; transform: translateY(10px) scale(0.992); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.lc-view-enter {
+  animation: lcViewEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Fill the wide desktop cleanly — zero huge empty black gutters */
+.lc-home-scroll {
+  padding: 86px clamp(18px, 3vw, 48px) 72px;
+}
+
+.lc-home-inner {
+  max-width: 1560px;
+  gap: 32px;
+}
+
+/* Full-bleed living Hero */
+.lc-hero {
+  grid-template-columns: minmax(0, 1.05fr) minmax(360px, 1.15fr);
+  padding: clamp(28px, 3.6vw, 48px);
+  gap: 32px;
+  min-height: 360px;
+  background:
+    radial-gradient(ellipse 70% 90% at 85% 50%, rgba(16, 185, 129, 0.13), transparent 65%),
+    radial-gradient(ellipse 60% 80% at 65% 15%, rgba(56, 189, 248, 0.1), transparent 60%),
+    linear-gradient(180deg, rgba(16, 19, 26, 0.96), rgba(9, 11, 16, 0.98));
+}
+
+.lc-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  color: #6ee7b7;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin-bottom: 18px;
+}
+
+.lc-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  animation: lcPulse 2s ease-in-out infinite;
+}
+
+.lc-hero h1 {
+  font-size: clamp(36px, 4.4vw, 60px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+
+.lc-hero-sub {
+  font-family: var(--font-sans);
+  font-size: clamp(16px, 1.4vw, 19px);
+  color: #b4b9c6;
+  max-width: 520px;
+  margin-top: 16px;
+  line-height: 1.5;
+}
+
+.lc-btn-lg {
+  padding: 13px 22px;
+  font-size: 15px;
+  border-radius: 12px;
+}
+
+.lc-hero-inline-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.lc-hero-inline-stats > div:not(.lc-stat-sep) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lc-hero-inline-stats strong {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: #fafafa;
+  line-height: 1.1;
+}
+.lc-hero-inline-stats span {
+  font-size: 12px;
+  color: #71717a;
+  font-weight: 600;
+}
+.lc-stat-sep {
+  width: 1px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.lc-hero-visual {
+  position: relative;
+  border-radius: 16px;
+  background: rgba(5, 7, 10, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  min-height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lc-hero-net {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Bigger cleaner 5-mode cards */
+.lc-mode-card {
+  padding: 22px;
+  gap: 10px;
+}
+.lc-mode-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+.lc-mode-title {
+  font-size: 17px;
+}
+.lc-mode-card p {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #a1a1aa;
+}
+.lc-mode-meta {
+  font-size: 12.5px;
+}
+
+/* Section Heading */
+.lc-section-head h2 {
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+.lc-section-sub {
+  display: block;
+  font-size: 14px;
+  color: #8b93a5;
+  margin-top: 2px;
+}
+
+/* Visual Course Browser Grid */
+.lc-course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+}
+
+.lc-course-card {
+  background: linear-gradient(180deg, rgba(18, 22, 30, 0.94), rgba(11, 13, 18, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  animation: lcFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lc-course-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 20px 42px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.14);
+}
+.lc-course-card.next {
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.18), 0 14px 32px rgba(0, 0, 0, 0.42);
+}
+.lc-course-card.done {
+  border-color: rgba(16, 185, 129, 0.38);
+}
+
+.lc-course-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.lc-course-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  color: #71717a;
+  letter-spacing: 0.08em;
+}
+.lc-course-glyph-wrap {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 11px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lc-glyph {
+  width: 96px;
+  height: 48px;
+  display: block;
+}
+.lc-course-card h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  color: #fafafa;
+  font-weight: 700;
+}
+.lc-course-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #a1a1aa;
+  flex: 1;
+}
+.lc-course-steps-mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lc-mini-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #a1a1aa;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 3px 7px;
+  border-radius: 6px;
+}
+.lc-mini-dot.done {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.28);
+}
+.lc-course-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+.lc-bar span.done {
+  background: #10b981;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+}
+.lc-course-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f4f4f5;
+  white-space: nowrap;
+  transition: gap 0.16s ease, color 0.16s ease;
+}
+.lc-course-card:hover .lc-course-cta {
+  gap: 7px;
+  color: #38bdf8;
+}
+
+/* Full-width compact Skills grid */
+.lc-skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+.lc-skill-chip-card {
+  background: rgba(14, 17, 23, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.lc-skill-chip-card .lc-skill-top {
+  font-size: 13px;
+  color: #e4e4e7;
+}
+.lc-skill-chip-card .lc-skill-top strong {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: #a1a1aa;
+}
+
+@media (max-width: 960px) {
+  .lc-hero { grid-template-columns: 1fr; min-height: auto; }
+  .lc-hero-visual { min-height: 220px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-view-enter,
+  .lc-course-card,
+  .lc-live-dot {
+    animation: none !important;
+  }
+}
