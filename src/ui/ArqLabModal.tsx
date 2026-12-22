@@ -181,7 +181,7 @@ export function ArqLabModal({
           {/* Controls */}
           <div className="arq-controls-grid">
             <div className="field-row">
-              <label>Alice&apos;s text message (auto-split into frames)</label>
+              <label>Akhil&apos;s text message (auto-split into frames)</label>
               <input
                 type="text"
                 maxLength={48}
@@ -302,7 +302,7 @@ export function ArqLabModal({
             </div>
 
             <div className="arq-reassembly">
-              <span style={{ fontSize: '11px', fontWeight: 800, color: '#475569' }}>BOB&apos;S SCREEN:</span>{' '}
+              <span style={{ fontSize: '11px', fontWeight: 800, color: '#475569' }}>RAKHIB&apos;S SCREEN:</span>{' '}
               <code>{reassembled}</code>
             </div>
           </div>
@@ -317,7 +317,7 @@ export function ArqLabModal({
                   <span className="arq-step-num">#{ev.step}</span>
                   <span className={`badge ${badge.cls}`}>{badge.label}</span>
                   <span className="arq-arrow">
-                    {ev.kind.startsWith('ACK') || ev.kind === 'NAK_SEND' ? 'Bob → Alice' : 'Alice → Bob'}
+                    {ev.kind.startsWith('ACK') || ev.kind === 'NAK_SEND' ? 'Rakhib → Akhil' : 'Akhil → Rakhib'}
                   </span>
                   <span className="arq-ev-text">{ev.explanation}</span>
                 </div>

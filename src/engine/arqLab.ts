@@ -24,7 +24,7 @@ export const ARQ_PROTOCOLS: ArqProtocolMeta[] = [
     shortName: 'Simplest',
     osiLayer: 'L2 Data Link (Ideal)',
     summary: 'Sends frames back-to-back with no waiting, no sequence numbers, and no error recovery.',
-    realLife: 'Sending rapid texts without checking delivery ticks — if one vanishes, Bob gets a broken sentence.',
+    realLife: 'Sending rapid texts without checking delivery ticks — if one vanishes, Rakhib gets a broken sentence.',
     supportsFaults: true,
     supportsWindow: false,
     formula: 'Ideal channel only (0% loss)',
@@ -34,7 +34,7 @@ export const ARQ_PROTOCOLS: ArqProtocolMeta[] = [
     name: 'Stop-and-Wait',
     shortName: 'Stop & Wait',
     osiLayer: 'L2 Flow Control',
-    summary: 'Waits for Bob to reply "Ready / ACK" before sending the next chunk (prevents overwhelming receiver, no retry on loss).',
+    summary: 'Waits for Rakhib to reply "Ready / ACK" before sending the next chunk (prevents overwhelming receiver, no retry on loss).',
     realLife: 'Waiting for your friend to say "got it!" after each voice note before recording the next.',
     supportsFaults: true,
     supportsWindow: false,
@@ -57,7 +57,7 @@ export const ARQ_PROTOCOLS: ArqProtocolMeta[] = [
     shortName: 'Go-Back-N',
     osiLayer: 'L2 Sliding Window',
     summary: 'Sends up to N frames in flight. If frame k drops, receiver discards k+1, k+2… and sender replays the whole window from k.',
-    realLife: 'Reading a story aloud over bad cell service: miss line 2, so Alice starts over from line 2 through line 5.',
+    realLife: 'Reading a story aloud over bad cell service: miss line 2, so Akhil starts over from line 2 through line 5.',
     supportsFaults: true,
     supportsWindow: true,
     formula: 'η ≈ N(1−p) / (1 + 2a + pN)',
@@ -68,7 +68,7 @@ export const ARQ_PROTOCOLS: ArqProtocolMeta[] = [
     shortName: 'Selective Repeat',
     osiLayer: 'L2 Efficient Window',
     summary: 'Receiver buffers valid out-of-order frames and sends NAK / individual ACKs. Sender resends ONLY the missing frame.',
-    realLife: 'Texting numbered screenshots: if #2 fails, Bob saves #3–#5 and asks Alice only for #2!',
+    realLife: 'Texting numbered screenshots: if #2 fails, Rakhib saves #3–#5 and asks Akhil only for #2!',
     supportsFaults: true,
     supportsWindow: true,
     formula: 'η ≈ (1 − p) · min(1, N / (1+2a))',
@@ -243,7 +243,7 @@ export function simulateArqProtocol(params: {
     for (let i = 0; i < total; i++) {
       const c = chunks[i];
       totalTransmissions += 1;
-      push('SEND', `Alice sent ${c.seqLabel} ("${c.text}") immediately without waiting.`, {
+      push('SEND', `Akhil sent ${c.seqLabel} ("${c.text}") immediately without waiting.`, {
         frameIndex: i,
         seqLabel: c.seqLabel,
         text: c.text,
@@ -267,7 +267,7 @@ export function simulateArqProtocol(params: {
         continue;
       }
       acceptFrame(i);
-      push('DELIVER', `Bob received ${c.seqLabel} ("${c.text}").`, {
+      push('DELIVER', `Rakhib received ${c.seqLabel} ("${c.text}").`, {
         frameIndex: i,
         seqLabel: c.seqLabel,
         text: c.text,
@@ -284,7 +284,7 @@ export function simulateArqProtocol(params: {
     for (let i = 0; i < total; i++) {
       const c = chunks[i];
       totalTransmissions += 1;
-      push('SEND', `Alice sent ${c.seqLabel} ("${c.text}") and paused waiting for Bob's ACK.`, {
+      push('SEND', `Akhil sent ${c.seqLabel} ("${c.text}") and paused waiting for Rakhib's ACK.`, {
         frameIndex: i,
         seqLabel: c.seqLabel,
         text: c.text,
@@ -311,21 +311,21 @@ export function simulateArqProtocol(params: {
         break;
       }
       acceptFrame(i);
-      push('DELIVER', `Bob received ${c.seqLabel} ("${c.text}") safely.`, {
+      push('DELIVER', `Rakhib received ${c.seqLabel} ("${c.text}") safely.`, {
         frameIndex: i,
         seqLabel: c.seqLabel,
         text: c.text,
       });
       if (shouldDropAck(i)) {
         droppedAcks += 1;
-        push('ACK_DROP', `ACK for ${c.seqLabel} was lost! Without a timeout, Alice waits forever.`, {
+        push('ACK_DROP', `ACK for ${c.seqLabel} was lost! Without a timeout, Akhil waits forever.`, {
           frameIndex: i,
           seqLabel: `ACK ${i + 1}`,
         });
         push('HANG_NOTE', 'Deadlock! ARQ solves lost ACKs using timers + 1-bit sequence numbers.');
         break;
       }
-      push('ACK_RECV', `Alice received ACK for ${c.seqLabel} and advances to the next frame.`, {
+      push('ACK_RECV', `Akhil received ACK for ${c.seqLabel} and advances to the next frame.`, {
         frameIndex: i,
         seqLabel: `ACK ${i + 1}`,
       });
@@ -345,7 +345,7 @@ export function simulateArqProtocol(params: {
         if (attempt > 1) retransmissions += 1;
         push(
           attempt === 1 ? 'SEND' : 'RETRANSMIT',
-          `${attempt === 1 ? 'Alice sent' : 'Alice retransmitted'} ${c.seqLabel} [seq=${bit}] ("${c.text}").`,
+          `${attempt === 1 ? 'Akhil sent' : 'Akhil retransmitted'} ${c.seqLabel} [seq=${bit}] ("${c.text}").`,
           { frameIndex: i, seqLabel: `${c.seqLabel}[${bit}]`, text: c.text, senderWindow: [i, i] },
         );
         if (shouldDropFrame(i)) {
@@ -354,7 +354,7 @@ export function simulateArqProtocol(params: {
             frameIndex: i,
             seqLabel: `${c.seqLabel}[${bit}]`,
           });
-          push('TIMEOUT', `Timer expired at Alice for ${c.seqLabel}[${bit}] — resending!`, {
+          push('TIMEOUT', `Timer expired at Akhil for ${c.seqLabel}[${bit}] — resending!`, {
             frameIndex: i,
             seqLabel: `${c.seqLabel}[${bit}]`,
           });
@@ -362,11 +362,11 @@ export function simulateArqProtocol(params: {
         }
         if (shouldCorruptFrame(i)) {
           corruptedFrames += 1;
-          push('CORRUPT_CRC', `Bob detected bad CRC checksum on ${c.seqLabel}[${bit}] and silently dropped it.`, {
+          push('CORRUPT_CRC', `Rakhib detected bad CRC checksum on ${c.seqLabel}[${bit}] and silently dropped it.`, {
             frameIndex: i,
             seqLabel: `${c.seqLabel}[${bit}]`,
           });
-          push('TIMEOUT', `Timer expired at Alice — retransmitting ${c.seqLabel}[${bit}]!`, {
+          push('TIMEOUT', `Timer expired at Akhil — retransmitting ${c.seqLabel}[${bit}]!`, {
             frameIndex: i,
             seqLabel: `${c.seqLabel}[${bit}]`,
           });
@@ -376,12 +376,12 @@ export function simulateArqProtocol(params: {
           duplicatesDiscarded += 1;
           push(
             'DUPLICATE_DISCARD',
-            `Bob already accepted seq=${bit} (${c.seqLabel})! Discards duplicate and re-sends ACK ${(bit + 1) % 2}.`,
+            `Rakhib already accepted seq=${bit} (${c.seqLabel})! Discards duplicate and re-sends ACK ${(bit + 1) % 2}.`,
             { frameIndex: i, seqLabel: `${c.seqLabel}[${bit}]` },
           );
         } else {
           acceptFrame(i);
-          push('DELIVER', `Bob accepted ${c.seqLabel}[${bit}] ("${c.text}") and expects seq=${(bit + 1) % 2} next.`, {
+          push('DELIVER', `Rakhib accepted ${c.seqLabel}[${bit}] ("${c.text}") and expects seq=${(bit + 1) % 2} next.`, {
             frameIndex: i,
             seqLabel: `${c.seqLabel}[${bit}]`,
             text: c.text,
@@ -393,13 +393,13 @@ export function simulateArqProtocol(params: {
             frameIndex: i,
             seqLabel: `ACK ${(bit + 1) % 2}`,
           });
-          push('TIMEOUT', `Alice never saw ACK ${(bit + 1) % 2} — retransmitting ${c.seqLabel}[${bit}]!`, {
+          push('TIMEOUT', `Akhil never saw ACK ${(bit + 1) % 2} — retransmitting ${c.seqLabel}[${bit}]!`, {
             frameIndex: i,
             seqLabel: `${c.seqLabel}[${bit}]`,
           });
           continue;
         }
-        push('ACK_RECV', `Alice got ACK ${(bit + 1) % 2} — sliding to next frame.`, {
+        push('ACK_RECV', `Akhil got ACK ${(bit + 1) % 2} — sliding to next frame.`, {
           frameIndex: i,
           seqLabel: `ACK ${(bit + 1) % 2}`,
         });
@@ -433,7 +433,7 @@ export function simulateArqProtocol(params: {
         const c = chunks[i];
         if (shouldDropFrame(i)) {
           droppedFrames += 1;
-          push('DROP_FRAME', `${c.seqLabel} dropped! Bob still expects F${expected}.`, {
+          push('DROP_FRAME', `${c.seqLabel} dropped! Rakhib still expects F${expected}.`, {
             frameIndex: i,
             seqLabel: c.seqLabel,
             senderWindow: [base, winEnd],
@@ -443,7 +443,7 @@ export function simulateArqProtocol(params: {
         }
         if (shouldCorruptFrame(i)) {
           corruptedFrames += 1;
-          push('CORRUPT_CRC', `${c.seqLabel} failed CRC check and was dropped. Bob still expects F${expected}.`, {
+          push('CORRUPT_CRC', `${c.seqLabel} failed CRC check and was dropped. Rakhib still expects F${expected}.`, {
             frameIndex: i,
             seqLabel: c.seqLabel,
             senderWindow: [base, winEnd],
@@ -455,14 +455,14 @@ export function simulateArqProtocol(params: {
           discardedOutOfOrder += 1;
           push(
             'DISCARD_OOO',
-            `Out-of-order ${c.seqLabel} discarded by Bob! Go-Back-N expects F${expected} and does NOT buffer ahead.`,
+            `Out-of-order ${c.seqLabel} discarded by Rakhib! Go-Back-N expects F${expected} and does NOT buffer ahead.`,
             { frameIndex: i, seqLabel: c.seqLabel, senderWindow: [base, winEnd] },
           );
           continue;
         }
         acceptFrame(i);
         expected += 1;
-        push('DELIVER', `Bob accepted in-order ${c.seqLabel} ("${c.text}").`, {
+        push('DELIVER', `Rakhib accepted in-order ${c.seqLabel} ("${c.text}").`, {
           frameIndex: i,
           seqLabel: c.seqLabel,
           text: c.text,
@@ -485,7 +485,7 @@ export function simulateArqProtocol(params: {
       const last = winEnd;
       if (shouldDropAck(last)) {
         droppedAcks += 1;
-        push('ACK_DROP', `Cumulative ACK ${last + 1} dropped! Alice waits for timeout, then replays from F${base}.`, {
+        push('ACK_DROP', `Cumulative ACK ${last + 1} dropped! Akhil waits for timeout, then replays from F${base}.`, {
           frameIndex: last,
           seqLabel: `ACK ${last + 1}`,
         });
@@ -493,7 +493,7 @@ export function simulateArqProtocol(params: {
           frameIndex: base,
           seqLabel: `F${base}`,
         });
-        // Re-mark frames as duplicate discard on replay since Bob already accepted them!
+        // Re-mark frames as duplicate discard on replay since Rakhib already accepted them!
         for (const i of sentInBatch) {
           totalTransmissions += 1;
           retransmissions += 1;
@@ -503,14 +503,14 @@ export function simulateArqProtocol(params: {
             seqLabel: chunks[i].seqLabel,
             senderWindow: [base, winEnd],
           });
-          push('DUPLICATE_DISCARD', `Bob already has ${chunks[i].seqLabel} — discards duplicate and re-ACKs.`, {
+          push('DUPLICATE_DISCARD', `Rakhib already has ${chunks[i].seqLabel} — discards duplicate and re-ACKs.`, {
             frameIndex: i,
             seqLabel: chunks[i].seqLabel,
           });
         }
       }
 
-      push('ACK_RECV', `Alice received cumulative ACK ${winEnd + 1} (everything through F${winEnd} confirmed!).`, {
+      push('ACK_RECV', `Akhil received cumulative ACK ${winEnd + 1} (everything through F${winEnd} confirmed!).`, {
         frameIndex: winEnd,
         seqLabel: `ACK ${winEnd + 1}`,
       });
@@ -551,7 +551,7 @@ export function simulateArqProtocol(params: {
         if (shouldDropFrame(i)) {
           droppedFrames += 1;
           missing.push(i);
-          push('DROP_FRAME', `${c.seqLabel} dropped! Bob will buffer later frames and ask ONLY for ${c.seqLabel}.`, {
+          push('DROP_FRAME', `${c.seqLabel} dropped! Rakhib will buffer later frames and ask ONLY for ${c.seqLabel}.`, {
             frameIndex: i,
             seqLabel: c.seqLabel,
             senderWindow: [base, winEnd],
@@ -562,7 +562,7 @@ export function simulateArqProtocol(params: {
         if (shouldCorruptFrame(i)) {
           corruptedFrames += 1;
           missing.push(i);
-          push('CORRUPT_CRC', `${c.seqLabel} CRC failed! Bob sends NAK ${i} for ONLY this frame.`, {
+          push('CORRUPT_CRC', `${c.seqLabel} CRC failed! Rakhib sends NAK ${i} for ONLY this frame.`, {
             frameIndex: i,
             seqLabel: c.seqLabel,
             senderWindow: [base, winEnd],
@@ -572,7 +572,7 @@ export function simulateArqProtocol(params: {
         }
         if (i === base && missing.length === 0) {
           acceptFrame(i);
-          push('DELIVER', `Bob accepted in-order ${c.seqLabel} ("${c.text}") and ACKed ${c.seqLabel}.`, {
+          push('DELIVER', `Rakhib accepted in-order ${c.seqLabel} ("${c.text}") and ACKed ${c.seqLabel}.`, {
             frameIndex: i,
             seqLabel: c.seqLabel,
             text: c.text,
@@ -581,7 +581,7 @@ export function simulateArqProtocol(params: {
           });
           if (shouldDropAck(i)) {
             droppedAcks += 1;
-            push('ACK_DROP', `Individual ACK ${i} dropped — Alice resends ONLY ${c.seqLabel} once more.`, {
+            push('ACK_DROP', `Individual ACK ${i} dropped — Akhil resends ONLY ${c.seqLabel} once more.`, {
               frameIndex: i,
               seqLabel: `ACK ${i}`,
             });
@@ -592,7 +592,7 @@ export function simulateArqProtocol(params: {
               frameIndex: i,
               seqLabel: c.seqLabel,
             });
-            push('DUPLICATE_DISCARD', `Bob already accepted ${c.seqLabel}, drops duplicate, re-sends ACK ${i}.`, {
+            push('DUPLICATE_DISCARD', `Rakhib already accepted ${c.seqLabel}, drops duplicate, re-sends ACK ${i}.`, {
               frameIndex: i,
               seqLabel: c.seqLabel,
             });
@@ -613,7 +613,7 @@ export function simulateArqProtocol(params: {
           base = scan;
         } else {
           recvBuffer.add(i);
-          push('BUFFER_OOO', `Bob saved out-of-order ${c.seqLabel} ("${c.text}") in buffer — NOT wasted!`, {
+          push('BUFFER_OOO', `Rakhib saved out-of-order ${c.seqLabel} ("${c.text}") in buffer — NOT wasted!`, {
             frameIndex: i,
             seqLabel: c.seqLabel,
             text: c.text,
@@ -626,14 +626,14 @@ export function simulateArqProtocol(params: {
       // Selective retransmit ONLY the missing frame(s)!
       for (const m of missing) {
         const c = chunks[m];
-        push('NAK_SEND', `Bob sent NAK ${m} requesting ONLY ${c.seqLabel} (buffered frames stay safe).`, {
+        push('NAK_SEND', `Rakhib sent NAK ${m} requesting ONLY ${c.seqLabel} (buffered frames stay safe).`, {
           frameIndex: m,
           seqLabel: `NAK ${m}`,
           receiverBuffered: [...recvBuffer].sort((a, b) => a - b),
         });
         totalTransmissions += 1;
         retransmissions += 1;
-        push('RETRANSMIT', `Alice selectively retransmitted ONLY ${c.seqLabel} ("${c.text}")!`, {
+        push('RETRANSMIT', `Akhil selectively retransmitted ONLY ${c.seqLabel} ("${c.text}")!`, {
           frameIndex: m,
           seqLabel: c.seqLabel,
           text: c.text,
@@ -641,7 +641,7 @@ export function simulateArqProtocol(params: {
           receiverBuffered: [...recvBuffer].sort((a, b) => a - b),
         });
         acceptFrame(m);
-        push('DELIVER', `Bob received ${c.seqLabel} ("${c.text}") and drained buffered neighbors!`, {
+        push('DELIVER', `Rakhib received ${c.seqLabel} ("${c.text}") and drained buffered neighbors!`, {
           frameIndex: m,
           seqLabel: c.seqLabel,
           text: c.text,
@@ -649,7 +649,7 @@ export function simulateArqProtocol(params: {
         });
         if (shouldDropAck(m)) {
           droppedAcks += 1;
-          push('ACK_DROP', `Individual ACK ${m} dropped — Alice resends ONLY ${c.seqLabel} once more.`, {
+          push('ACK_DROP', `Individual ACK ${m} dropped — Akhil resends ONLY ${c.seqLabel} once more.`, {
             frameIndex: m,
             seqLabel: `ACK ${m}`,
           });
@@ -657,7 +657,7 @@ export function simulateArqProtocol(params: {
           retransmissions += 1;
           duplicatesDiscarded += 1;
           push('RETRANSMIT', `Timeout resend of ONLY ${c.seqLabel}.`, { frameIndex: m, seqLabel: c.seqLabel });
-          push('DUPLICATE_DISCARD', `Bob already accepted ${c.seqLabel}, drops duplicate, re-sends ACK ${m}.`, {
+          push('DUPLICATE_DISCARD', `Rakhib already accepted ${c.seqLabel}, drops duplicate, re-sends ACK ${m}.`, {
             frameIndex: m,
             seqLabel: c.seqLabel,
           });
