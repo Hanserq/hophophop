@@ -50,7 +50,7 @@ const DAY_STAGES: DayStage[] = [
     initialCorrupt: [],
     initialDropAck: [],
     prompt:
-      'Before anything travels across a wire, your phone splits a message into numbered frames (F0–F3). In Simplest Protocol, Akhil sends all frames with zero checks. Try slicing one arrow with the Scissor tool, then tap the frames in exact order below to rebuild Rakhib\'s sentence.',
+      'Before anything travels across a wire, your phone splits a message into numbered frames (F0–F3). In Simplest Protocol, Rakhib sends all frames with zero checks. Try slicing one arrow with the Scissor tool, then tap the frames in exact order below to rebuild Gungun\'s sentence.',
     taskKind: 'order-frames',
     taskHint: 'Click F0 → F1 → F2 → F3 in order to assemble "Meet at Quad 7pm!".',
     xpReward: 100,
@@ -66,9 +66,9 @@ const DAY_STAGES: DayStage[] = [
     initialCorrupt: [],
     initialDropAck: [],
     prompt:
-      'With Stop-and-Wait ARQ, Akhil pauses after sending F1 until Rakhib sends back an acknowledgement (ACK). We deliberately left out the ACK line for F1 below. Pick the Draw ACK tool, click Rakhib\'s dot on F1, and drag/click to Akhil\'s lane to complete the handshake!',
+      'With Stop-and-Wait ARQ, Rakhib pauses after sending F1 until Gungun sends back an acknowledgement (ACK). We deliberately left out the ACK line for F1 below. Pick the Draw ACK tool, click Gungun\'s dot on F1, and drag/click to Rakhib\'s lane to complete the handshake!',
     taskKind: 'draw-ack',
-    taskHint: 'Select "Draw ACK", then click the open dot on Rakhib\'s side at F1 and connect it left to Akhil\'s lane.',
+    taskHint: 'Select "Draw ACK", then click the open dot on Gungun\'s side at F1 and connect it left to Rakhib\'s lane.',
     expectedAckFrame: 1,
     expectedAckLabel: 'ACK 0',
     xpReward: 120,
@@ -84,7 +84,7 @@ const DAY_STAGES: DayStage[] = [
     initialCorrupt: [],
     initialDropAck: [],
     prompt:
-      'Akhil sends a sliding window of 4 frames (F0–F3) without waiting. F1 was cut on the wire! Watch Rakhib throw away F2 and F3 even though they arrived safely — Go-Back-N cannot save out-of-order frames. Decide which frame Akhil must rewind back to, then draw the cumulative ACK line to confirm the window!',
+      'Rakhib sends a sliding window of 4 frames (F0–F3) without waiting. F1 was cut on the wire! Watch Gungun throw away F2 and F3 even though they arrived safely — Go-Back-N cannot save out-of-order frames. Decide which frame Rakhib must rewind back to, then draw the cumulative ACK line to confirm the window!',
     taskKind: 'scissor-and-rewind',
     taskHint: 'Select the frame where the gap started (F1), and use Scissor on any arrow if you want to test another cut.',
     expectedRewindFrame: 1,
@@ -101,9 +101,9 @@ const DAY_STAGES: DayStage[] = [
     initialCorrupt: [],
     initialDropAck: [],
     prompt:
-      'Unlike Go-Back-N, Selective Repeat keeps F2 and F3 safe inside Rakhib\'s buffer slots! The dashed return arrow asking ONLY for F1 (NAK 1) is missing. Use Draw ACK/NAK to connect Rakhib back to Akhil for F1, and watch Rakhib assemble the full sentence with zero wasted discards.',
+      'Unlike Go-Back-N, Selective Repeat keeps F2 and F3 safe inside Gungun\'s buffer slots! The dashed return arrow asking ONLY for F1 (NAK 1) is missing. Use Draw ACK/NAK to connect Gungun back to Rakhib for F1, and watch Gungun assemble the full sentence with zero wasted discards.',
     taskKind: 'selective-nak',
-    taskHint: 'Pick "Draw ACK", click Rakhib\'s dot beside the missing F1 row, and connect it left to Akhil to request only F1.',
+    taskHint: 'Pick "Draw ACK", click Gungun\'s dot beside the missing F1 row, and connect it left to Rakhib to request only F1.',
     expectedAckFrame: 1,
     expectedAckLabel: 'NAK 1',
     xpReward: 160,
@@ -264,7 +264,7 @@ export function ArqStudioPage({
             explanation = nextEv.explanation;
           } else if (nextEv.kind === 'BUFFER_OOO') {
             status = 'buffered';
-            sub = 'BUFFERED AT RAKHIB';
+            sub = 'BUFFERED AT GUNGUN';
             explanation = nextEv.explanation;
           } else if (nextEv.kind === 'DUPLICATE_DISCARD') {
             status = 'duplicate';
@@ -303,14 +303,14 @@ export function ArqStudioPage({
             stepIndex: ev.step + 0.5,
             kind: solved ? 'ack' : 'note',
             frameIndex: fi,
-            label: solved ? (stage.expectedAckLabel ?? 'ACK') : 'Missing ACK — draw Rakhib → Akhil',
+            label: solved ? (stage.expectedAckLabel ?? 'ACK') : 'Missing ACK — draw Gungun → Rakhib',
             fromSide: 'bob',
             yStart: y - 10,
             yEnd: y + 20,
             status: solved ? 'normal' : 'missing-ack',
             explanation: solved
-              ? 'You drew the return ACK! Akhil now knows F1 arrived and can send the next frame.'
-              : 'Select "Draw ACK", click Rakhib\'s dot on the right, and connect it left to Akhil\'s dot.',
+              ? 'You drew the return ACK! Rakhib now knows F1 arrived and can send the next frame.'
+              : 'Select "Draw ACK", click Gungun\'s dot on the right, and connect it left to Rakhib\'s dot.',
             canCut: false,
           });
           y += 40;
@@ -330,14 +330,14 @@ export function ArqStudioPage({
             stepIndex: ev.step,
             kind: solved ? 'nak' : 'note',
             frameIndex: fi,
-            label: solved ? 'NAK 1 (resend only F1)' : 'Missing NAK 1 — draw Rakhib → Akhil',
+            label: solved ? 'NAK 1 (resend only F1)' : 'Missing NAK 1 — draw Gungun → Rakhib',
             fromSide: 'bob',
             yStart: y,
             yEnd: y + 28,
             status: solved ? 'retransmit' : 'missing-ack',
             explanation: solved
-              ? 'NAK 1 reached Akhil! Because Rakhib kept F2–F3 buffered, Akhil retransmits ONLY F1.'
-              : 'Pick "Draw ACK", click Rakhib\'s right dot, and connect it left to Akhil to request only F1.',
+              ? 'NAK 1 reached Rakhib! Because Gungun kept F2–F3 buffered, Rakhib retransmits ONLY F1.'
+              : 'Pick "Draw ACK", click Gungun\'s right dot, and connect it left to Rakhib to request only F1.',
             canCut: false,
           });
           y += 42;
@@ -448,8 +448,8 @@ export function ArqStudioPage({
         ok: true,
         text:
           stage.taskKind === 'selective-nak'
-            ? 'NAK 1 connected! Akhil retransmits only F1 while F2–F3 stay safe in Rakhib\'s buffer.'
-            : 'ACK line connected! Now Akhil knows F1 arrived and completes the flow.',
+            ? 'NAK 1 connected! Rakhib retransmits only F1 while F2–F3 stay safe in Gungun\'s buffer.'
+            : 'ACK line connected! Now Rakhib knows F1 arrived and completes the flow.',
       });
       onCompleteStage(stage.id, stage.xpReward, `${stage.day}: ${stage.title}`);
     } else {
@@ -457,7 +457,7 @@ export function ArqStudioPage({
       setCursorSvg(null);
       setStageFeedback({
         ok: false,
-        text: 'Connect Rakhib\'s dot across to Akhil\'s matching dot on the same dashed row.',
+        text: 'Connect Gungun\'s dot across to Rakhib\'s matching dot on the same dashed row.',
       });
     }
   };
@@ -631,7 +631,7 @@ export function ArqStudioPage({
 
             {stage.taskKind === 'scissor-and-rewind' && (
               <div style={{ marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div className="studio-sub-label">Which frame must Akhil rewind back to?</div>
+                <div className="studio-sub-label">Which frame must Rakhib rewind back to?</div>
                 <div className="pill-row">
                   {sim.chunks.map((c) => (
                     <button
@@ -699,7 +699,7 @@ export function ArqStudioPage({
             <button
               className={tool === 'draw-ack' ? 'active' : ''}
               onClick={() => setTool('draw-ack')}
-              title="Draw missing return ACK / NAK line from Rakhib to Akhil"
+              title="Draw missing return ACK / NAK line from Gungun to Rakhib"
             >
               <PenLine size={14} /> Draw ACK
             </button>
@@ -737,7 +737,7 @@ export function ArqStudioPage({
           </div>
 
           <div className="arq-bob-bubble">
-            <span>Rakhib received:</span> <code>{sim.deliveredMessage}</code>
+            <span>Gungun received:</span> <code>{sim.deliveredMessage}</code>
           </div>
         </div>
 
@@ -786,11 +786,11 @@ export function ArqStudioPage({
               {/* Lane headers */}
               <rect x={ALICE_X - 66} y={10} width={132} height={34} rx={8} fill="#18181b" />
               <text x={ALICE_X} y={31} textAnchor="middle" fill="#fafaf9" fontSize="13" fontWeight="700">
-                Akhil (Sender)
+                Rakhib (Sender)
               </text>
               <rect x={BOB_X - 66} y={10} width={132} height={34} rx={8} fill="#f4f4f2" stroke="#d4d4ce" />
               <text x={BOB_X} y={31} textAnchor="middle" fill="#18181b" fontSize="13" fontWeight="700">
-                Rakhib (Receiver)
+                Gungun (Receiver)
               </text>
 
               {/* Vertical time axes */}
@@ -838,7 +838,7 @@ export function ArqStudioPage({
                       >
                         {arr.label}
                       </text>
-                      {/* Rakhib interactive source dot */}
+                      {/* Gungun interactive source dot */}
                       <circle
                         cx={BOB_X}
                         cy={arr.yStart}
@@ -854,7 +854,7 @@ export function ArqStudioPage({
                           setCursorSvg({ x: BOB_X, y: arr.yStart });
                         }}
                       />
-                      {/* Akhil interactive target dot */}
+                      {/* Rakhib interactive target dot */}
                       <circle
                         cx={ALICE_X}
                         cy={arr.yEnd}

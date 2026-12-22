@@ -129,14 +129,14 @@ function makeServer(id: string, name: string, x: number, z: number, ip: string, 
 
 function twoPcTopology(connected: boolean, bwBps = 10_000_000, delayMs = 8, queuePackets = 8, maskB = 24, ipB = '10.10.1.20'): Topology {
   const devices: DeviceNode[] = [
-    makePc('pc-alice', 'Akhil PC', -5.6, 0, '10.10.1.10', 301, 24, undefined, 'Sender computer.'),
-    makePc('pc-bob', 'Rakhib PC', 5.6, 0, ipB, 302, maskB, undefined, 'Receiver computer.'),
+    makePc('pc-alice', 'Rakhib PC', -5.6, 0, '10.10.1.10', 301, 24, undefined, 'Sender computer.'),
+    makePc('pc-bob', 'Gungun PC', 5.6, 0, ipB, 302, maskB, undefined, 'Receiver computer.'),
   ];
   const links: Link[] = connected
     ? [
         {
           id: 'link-ab',
-          label: 'Akhil ↔ Rakhib',
+          label: 'Rakhib ↔ Gungun',
           a: { deviceId: 'pc-alice', portId: 'eth0' },
           b: { deviceId: 'pc-bob', portId: 'eth0' },
           bandwidthBps: bwBps,
@@ -147,7 +147,7 @@ function twoPcTopology(connected: boolean, bwBps = 10_000_000, delayMs = 8, queu
         },
       ]
     : [];
-  return { schemaVersion: 1, name: 'Two-PC Link Lab', description: 'Direct link between Akhil and Rakhib.', devices, links };
+  return { schemaVersion: 1, name: 'Two-PC Link Lab', description: 'Direct link between Rakhib and Gungun.', devices, links };
 }
 
 function fourPcStarTopology(withSwitch: boolean): Topology {
@@ -189,8 +189,8 @@ function threePcHubTopology(useSwitch: boolean): Topology {
     interfaces: [],
   };
   const devices = [
-    makePc('pc-a', 'Akhil', -6.4, 2.8, '10.10.1.10', 311),
-    makePc('pc-b', 'Rakhib', 6.4, 2.8, '10.10.1.20', 312),
+    makePc('pc-a', 'Rakhib', -6.4, 2.8, '10.10.1.10', 311),
+    makePc('pc-b', 'Gungun', 6.4, 2.8, '10.10.1.20', 312),
     makePc('pc-c', 'Charlie', 0, -4.8, '10.10.1.30', 313, 24, undefined, 'Bystander — should NOT hear private chats.'),
     center,
   ];
@@ -200,8 +200,8 @@ function threePcHubTopology(useSwitch: boolean): Topology {
     description: 'Hub vs Switch experiment.',
     devices,
     links: [
-      { id: 'l-a', label: 'Akhil ↔ Center', a: { deviceId: 'pc-a', portId: 'eth0' }, b: { deviceId: center.id, portId: 'p1' }, bandwidthBps: 100_000_000, propagationDelayMs: 2, queueCapacityPackets: 12, up: true, cableKind: 'copper' },
-      { id: 'l-b', label: 'Rakhib ↔ Center', a: { deviceId: 'pc-b', portId: 'eth0' }, b: { deviceId: center.id, portId: 'p2' }, bandwidthBps: 100_000_000, propagationDelayMs: 2, queueCapacityPackets: 12, up: true, cableKind: 'copper' },
+      { id: 'l-a', label: 'Rakhib ↔ Center', a: { deviceId: 'pc-a', portId: 'eth0' }, b: { deviceId: center.id, portId: 'p1' }, bandwidthBps: 100_000_000, propagationDelayMs: 2, queueCapacityPackets: 12, up: true, cableKind: 'copper' },
+      { id: 'l-b', label: 'Gungun ↔ Center', a: { deviceId: 'pc-b', portId: 'eth0' }, b: { deviceId: center.id, portId: 'p2' }, bandwidthBps: 100_000_000, propagationDelayMs: 2, queueCapacityPackets: 12, up: true, cableKind: 'copper' },
       { id: 'l-c', label: 'Charlie ↔ Center', a: { deviceId: 'pc-c', portId: 'eth0' }, b: { deviceId: center.id, portId: 'p3' }, bandwidthBps: 100_000_000, propagationDelayMs: 2, queueCapacityPackets: 12, up: true, cableKind: 'copper' },
     ],
   };
@@ -211,10 +211,10 @@ function loopTopology(breakLoop: boolean): Topology {
   const sw1: DeviceNode = { id: 'sw-1', name: 'Switch A', type: 'switch', zone: 'quad', position: { x: -4.4, y: 0, z: 2.2 }, removable: true, description: 'Switch A', ports: createDefaultPorts('switch', 340), interfaces: [] };
   const sw2: DeviceNode = { id: 'sw-2', name: 'Switch B', type: 'switch', zone: 'library', position: { x: 0, y: 0, z: -4.4 }, removable: true, description: 'Switch B', ports: createDefaultPorts('switch', 350), interfaces: [] };
   const sw3: DeviceNode = { id: 'sw-3', name: 'Switch C', type: 'switch', zone: 'englab', position: { x: 4.4, y: 0, z: 2.2 }, removable: true, description: 'Switch C', ports: createDefaultPorts('switch', 360), interfaces: [] };
-  const devices = [makePc('pc-a', 'Akhil', -10.0, 2.2, '10.10.1.10', 361), makePc('pc-b', 'Rakhib', 10.0, 2.2, '10.10.1.20', 362), sw1, sw2, sw3];
+  const devices = [makePc('pc-a', 'Rakhib', -10.0, 2.2, '10.10.1.10', 361), makePc('pc-b', 'Gungun', 10.0, 2.2, '10.10.1.20', 362), sw1, sw2, sw3];
   const links: Link[] = [
-    { id: 'la', label: 'Akhil ↔ Switch A', a: { deviceId: 'pc-a', portId: 'eth0' }, b: { deviceId: 'sw-1', portId: 'p1' }, bandwidthBps: 100_000_000, propagationDelayMs: 2, queueCapacityPackets: 12, up: true, cableKind: 'copper' },
-    { id: 'lb', label: 'Rakhib ↔ Switch C', a: { deviceId: 'pc-b', portId: 'eth0' }, b: { deviceId: 'sw-3', portId: 'p1' }, bandwidthBps: 100_000_000, propagationDelayMs: 2, queueCapacityPackets: 12, up: true, cableKind: 'copper' },
+    { id: 'la', label: 'Rakhib ↔ Switch A', a: { deviceId: 'pc-a', portId: 'eth0' }, b: { deviceId: 'sw-1', portId: 'p1' }, bandwidthBps: 100_000_000, propagationDelayMs: 2, queueCapacityPackets: 12, up: true, cableKind: 'copper' },
+    { id: 'lb', label: 'Gungun ↔ Switch C', a: { deviceId: 'pc-b', portId: 'eth0' }, b: { deviceId: 'sw-3', portId: 'p1' }, bandwidthBps: 100_000_000, propagationDelayMs: 2, queueCapacityPackets: 12, up: true, cableKind: 'copper' },
     { id: 'l12', label: 'Switch A ↔ Switch B', a: { deviceId: 'sw-1', portId: 'p2' }, b: { deviceId: 'sw-2', portId: 'p1' }, bandwidthBps: 100_000_000, propagationDelayMs: 2, queueCapacityPackets: 12, up: true, cableKind: 'copper' },
     { id: 'l23', label: 'Switch B ↔ Switch C', a: { deviceId: 'sw-2', portId: 'p2' }, b: { deviceId: 'sw-3', portId: 'p2' }, bandwidthBps: 100_000_000, propagationDelayMs: 2, queueCapacityPackets: 12, up: true, cableKind: 'copper' },
   ];
@@ -434,15 +434,15 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
         id: 'l-1-1', chapterNumber: 1, stepLabel: '1.1', title: 'Your First Wire', status: 'playable', xp: 50, unlockLabel: 'Bandwidth & Delay sliders',
         concept: 'A computer network connects two or more devices over a link so messages can travel back and forth.',
         analogy: 'Stretching a string between two tin cans — until connected, nothing moves.',
-        task: 'Pick Wire, connect Akhil PC to Rakhib PC, then press Send Message.',
-        hint: 'Click Wire (W), click Akhil PC, then click Rakhib PC.',
+        task: 'Pick Wire, connect Rakhib PC to Gungun PC, then press Send Message.',
+        hint: 'Click Wire (W), click Rakhib PC, then click Gungun PC.',
         ui: UI_CH1_WIRE, defaultSrcId: 'pc-alice', defaultDstIp: '10.10.1.20',
         createStartTopology: () => twoPcTopology(false), createExampleTopology: () => twoPcTopology(true),
         verify: (topo) => {
           const { probe } = quickPingCheck(topo, 'pc-alice', '10.10.1.20');
           return probe?.success
             ? { passed: true, headline: 'Connected!', detail: `Message crossed the wire (${(probe.rttMs ?? 0).toFixed(1)} ms RTT).` }
-            : { passed: false, headline: 'No link between Akhil and Rakhib', detail: 'Messages need a physical wire.', suggestion: 'Select Wire (W) and connect Akhil PC to Rakhib PC.' };
+            : { passed: false, headline: 'No link between Rakhib and Gungun', detail: 'Messages need a physical wire.', suggestion: 'Select Wire (W) and connect Rakhib PC to Gungun PC.' };
         },
       },
       {
@@ -455,7 +455,7 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
         createStartTopology: () => twoPcTopology(true, 1_000_000, 25, 8), createExampleTopology: () => twoPcTopology(true, 100_000_000, 4, 8),
         verify: (topo) => {
           const l = topo.links[0];
-          if (!l || !l.up) return { passed: false, headline: 'Cable missing or cut', detail: 'Reconnect Akhil ↔ Rakhib first.' };
+          if (!l || !l.up) return { passed: false, headline: 'Cable missing or cut', detail: 'Reconnect Rakhib ↔ Gungun first.' };
           return l.bandwidthBps >= 50_000_000 && l.propagationDelayMs <= 10
             ? { passed: true, headline: 'Fast low-delay link!', detail: `${formatBps(l.bandwidthBps)} · ${l.propagationDelayMs.toFixed(1)} ms delay.` }
             : { passed: false, headline: 'Still slow or high delay', detail: `Current: ${formatBps(l.bandwidthBps)} · ${l.propagationDelayMs.toFixed(1)} ms.`, suggestion: 'Set ≥ 50 Mbps and ≤ 10 ms.' };
@@ -500,17 +500,17 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
         id: 'l-2-2', chapterNumber: 2, stepLabel: '2.2', title: 'Stop-and-Wait ARQ (Draw ACK)', status: 'playable', xp: 120,
         concept: 'Wait for ACK after each frame; resend if a timer expires.',
         analogy: 'Waiting for "got it!" before sending the next voice note.',
-        task: 'Open ARQ Studio → Day 2 and draw Rakhib\'s missing ACK return line.',
-        hint: 'Pick Draw ACK, click Rakhib\'s dot, connect left to Akhil.',
+        task: 'Open ARQ Studio → Day 2 and draw Gungun\'s missing ACK return line.',
+        hint: 'Pick Draw ACK, click Gungun\'s dot, connect left to Rakhib.',
         ui: UI_CH2_ARQ, arqDayIds: ['arq-day-2'],
         createStartTopology: () => twoPcTopology(true), createExampleTopology: () => twoPcTopology(true),
-        verify: (_, ev) => (ev.completedArqDays['day-2'] ? { passed: true, headline: 'Day 2 complete!', detail: 'ACK flow complete.' } : { passed: false, headline: 'Draw missing ACK on Day 2', detail: 'Connect Rakhib → Akhil on F1.' }),
+        verify: (_, ev) => (ev.completedArqDays['day-2'] ? { passed: true, headline: 'Day 2 complete!', detail: 'ACK flow complete.' } : { passed: false, headline: 'Draw missing ACK on Day 2', detail: 'Connect Gungun → Rakhib on F1.' }),
       },
       {
         id: 'l-2-3', chapterNumber: 2, stepLabel: '2.3', title: 'Go-Back-N Rewind Window', status: 'playable', xp: 140,
         concept: 'GBN pipelines N frames at once, but drops out-of-order arrivals and replays the whole window on loss.',
         analogy: 'Re-reading lines 2–5 aloud after your friend misses line 2.',
-        task: 'Open ARQ Studio → Day 3 and pick which frame Akhil must rewind to.',
+        task: 'Open ARQ Studio → Day 3 and pick which frame Rakhib must rewind to.',
         hint: 'Spot the first red CUT frame.',
         ui: UI_CH2_ARQ, arqDayIds: ['arq-day-3'],
         createStartTopology: () => twoPcTopology(true), createExampleTopology: () => twoPcTopology(true),
@@ -520,8 +520,8 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
         id: 'l-2-4', chapterNumber: 2, stepLabel: '2.4', title: 'Selective Repeat (NAK 1)', status: 'playable', xp: 160, unlockLabel: 'Switches & Simple Panel (Ch. 3)',
         concept: 'SR buffers valid out-of-order frames and resends ONLY the missing frame.',
         analogy: 'Saving screenshots #3 and #4 while asking only for missing #2.',
-        task: 'Open ARQ Studio → Day 4 and draw NAK 1 back to Akhil.',
-        hint: 'Connect Rakhib\'s missing NAK 1 dot left to Akhil.',
+        task: 'Open ARQ Studio → Day 4 and draw NAK 1 back to Rakhib.',
+        hint: 'Connect Gungun\'s missing NAK 1 dot left to Rakhib.',
         ui: UI_CH2_ARQ, arqDayIds: ['arq-day-4'],
         createStartTopology: () => twoPcTopology(true), createExampleTopology: () => twoPcTopology(true),
         verify: (_, ev) => (ev.completedArqDays['day-4'] ? { passed: true, headline: 'Day 4 complete!', detail: 'SR NAK verified.' } : { passed: false, headline: 'Finish Day 4 in ARQ Studio', detail: 'Draw NAK 1 on Day 4.' }),
@@ -556,8 +556,8 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
         id: 'l-3-2', chapterNumber: 3, stepLabel: '3.2', title: 'Hubs Leak Private Chats', status: 'playable', xp: 90,
         concept: 'A Hub works at Layer 1 — no memory, so it shouts every frame out of every other cable.',
         analogy: 'A megaphone in a library — everyone hears a private message.',
-        task: 'Replace Room Hub with a Switch so Charlie stops overhearing Akhil → Rakhib.',
-        hint: 'Remove Room Hub, place + Switch, wire Akhil, Rakhib, and Charlie.',
+        task: 'Replace Room Hub with a Switch so Charlie stops overhearing Rakhib → Gungun.',
+        hint: 'Remove Room Hub, place + Switch, wire Rakhib, Gungun, and Charlie.',
         ui: UI_CH3_SWITCH, defaultSrcId: 'pc-a', defaultDstIp: '10.10.1.20',
         createStartTopology: () => threePcHubTopology(false), createExampleTopology: () => threePcHubTopology(true),
         verify: (topo) => {
@@ -604,32 +604,32 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
         id: 'l-4-1', chapterNumber: 4, stepLabel: '4.1', title: 'Same Subnet Works Locally', status: 'playable', xp: 80,
         concept: 'Devices sharing the same subnet prefix (10.10.1.x/24) reach each other directly over Layer 2.',
         analogy: 'Houses on the same street walk notes straight to each other.',
-        task: 'Verify Akhil (10.10.1.10/24) reaches Rakhib (10.10.1.20/24) after connecting them.',
-        hint: 'Wire Akhil PC to Rakhib PC and press Ping.',
+        task: 'Verify Rakhib (10.10.1.10/24) reaches Gungun (10.10.1.20/24) after connecting them.',
+        hint: 'Wire Rakhib PC to Gungun PC and press Ping.',
         ui: UI_CH4_IP, defaultSrcId: 'pc-alice', defaultDstIp: '10.10.1.20',
         createStartTopology: () => twoPcTopology(false), createExampleTopology: () => twoPcTopology(true),
         verify: (topo) => {
           const { probe } = quickPingCheck(topo, 'pc-alice', '10.10.1.20');
-          return probe?.success ? { passed: true, headline: 'Local subnet ping OK!', detail: 'Same /24 delivered without a router.' } : { passed: false, headline: 'Not connected', detail: 'Wire Akhil ↔ Rakhib.' };
+          return probe?.success ? { passed: true, headline: 'Local subnet ping OK!', detail: 'Same /24 delivered without a router.' } : { passed: false, headline: 'Not connected', detail: 'Wire Rakhib ↔ Gungun.' };
         },
       },
       {
         id: 'l-4-2', chapterNumber: 4, stepLabel: '4.2', title: 'Fix Subnet Mask Mismatch', status: 'playable', xp: 110,
-        concept: 'The /24 prefix mask defines which bits are "my street". If Rakhib has /28, Akhil and Rakhib disagree on locality!',
+        concept: 'The /24 prefix mask defines which bits are "my street". If Gungun has /28, Rakhib and Gungun disagree on locality!',
         analogy: 'Two neighbors reading different street-boundary maps.',
-        task: 'Rakhib PC is misconfigured on 10.10.1.20/28 instead of /24 (or wrong IP 10.10.2.20). Change Rakhib\'s IP to 10.10.1.20/24.',
-        hint: 'Select Rakhib PC → Advanced → IPv4 tab → set IP 10.10.1.20 and prefix 24.',
+        task: 'Gungun PC is misconfigured on 10.10.1.20/28 instead of /24 (or wrong IP 10.10.2.20). Change Gungun\'s IP to 10.10.1.20/24.',
+        hint: 'Select Gungun PC → Advanced → IPv4 tab → set IP 10.10.1.20 and prefix 24.',
         ui: UI_CH4_IP, defaultSrcId: 'pc-alice', defaultDstIp: '10.10.1.20',
         createStartTopology: () => twoPcTopology(true, 100_000_000, 2, 12, 24, '10.10.2.20'),
         createExampleTopology: () => twoPcTopology(true, 100_000_000, 2, 12, 24, '10.10.1.20'),
         verify: (topo) => {
           const bob = topo.devices.find((d) => d.id === 'pc-bob');
           const ip = bob?.interfaces[0]?.ip;
-          if (!ip) return { passed: false, headline: 'Rakhib has no IP', detail: 'Assign 10.10.1.20/24.' };
+          if (!ip) return { passed: false, headline: 'Gungun has no IP', detail: 'Assign 10.10.1.20/24.' };
           const { probe } = quickPingCheck(topo, 'pc-alice', ip);
           return probe?.success
-            ? { passed: true, headline: 'Subnets aligned!', detail: `Akhil reached Rakhib on ${ip}/24.` }
-            : { passed: false, headline: 'Subnet mismatch blocks delivery', detail: `Rakhib is on ${ip}/${bob?.interfaces[0]?.prefixLength} while Akhil is on 10.10.1.10/24.`, suggestion: 'Set Rakhib to 10.10.1.20 /24.' };
+            ? { passed: true, headline: 'Subnets aligned!', detail: `Rakhib reached Gungun on ${ip}/24.` }
+            : { passed: false, headline: 'Subnet mismatch blocks delivery', detail: `Gungun is on ${ip}/${bob?.interfaces[0]?.prefixLength} while Rakhib is on 10.10.1.10/24.`, suggestion: 'Set Gungun to 10.10.1.20 /24.' };
         },
       },
     ],

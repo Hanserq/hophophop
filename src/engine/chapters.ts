@@ -52,7 +52,7 @@ export const NETWORKING_CHAPTERS: NetworkingChapter[] = [
         status: 'ready',
         xp: 120,
         launch: { page: 'arq' },
-        verifyRule: 'Draw the missing return ACK arrow on Day 2 to unblock Akhil.',
+        verifyRule: 'Draw the missing return ACK arrow on Day 2 to unblock Rakhib.',
       },
       {
         id: 'ch1-gbn-sr',
