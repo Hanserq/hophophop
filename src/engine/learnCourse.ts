@@ -632,6 +632,55 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
             : { passed: false, headline: 'Subnet mismatch blocks delivery', detail: `Gungun is on ${ip}/${bob?.interfaces[0]?.prefixLength} while Rakhib is on 10.10.1.10/24.`, suggestion: 'Set Gungun to 10.10.1.20 /24.' };
         },
       },
+      {
+        id: 'l-4-3', chapterNumber: 4, stepLabel: '4.3', title: 'CIDR Prefix Sizing (/26 vs /24)', status: 'playable', xp: 120,
+        concept: 'A /26 subnet splits a /24 into 4 smaller blocks of 64 addresses (62 usable hosts each) — tighter masks limit broadcast scope.',
+        analogy: 'Turning one giant open office into four numbered team rooms.',
+        task: 'Gungun is on 10.10.1.100/26 while Rakhib is on 10.10.1.10/26. Move Gungun into Rakhib\'s /26 block (10.10.1.20/26).',
+        hint: 'Set Gungun IP to 10.10.1.20 with prefix 26 so both share 10.10.1.0/26.',
+        ui: UI_CH4_IP, defaultSrcId: 'pc-alice', defaultDstIp: '10.10.1.20',
+        createStartTopology: () => {
+          const t = twoPcTopology(true, 100_000_000, 2, 12, 26, '10.10.1.100');
+          t.devices[0].interfaces[0].prefixLength = 26;
+          return t;
+        },
+        createExampleTopology: () => {
+          const t = twoPcTopology(true, 100_000_000, 2, 12, 26, '10.10.1.20');
+          t.devices[0].interfaces[0].prefixLength = 26;
+          return t;
+        },
+        verify: (topo) => {
+          const bob = topo.devices.find((d) => d.id === 'pc-bob');
+          const alice = topo.devices.find((d) => d.id === 'pc-alice');
+          const ip = bob?.interfaces[0]?.ip;
+          if (!ip || !alice?.interfaces[0]) return { passed: false, headline: 'Missing IP config', detail: 'Configure both hosts in 10.10.1.0/26.' };
+          const { probe } = quickPingCheck(topo, 'pc-alice', ip);
+          return probe?.success && bob.interfaces[0].prefixLength === 26
+            ? { passed: true, headline: 'Same /26 block!', detail: `Both hosts share 10.10.1.0/26 (${ip}/26).` }
+            : { passed: false, headline: 'Different /26 blocks', detail: `Gungun is ${ip}/${bob.interfaces[0].prefixLength} — outside 10.10.1.0–63.`, suggestion: 'Use 10.10.1.20/26.' };
+        },
+      },
+      {
+        id: 'l-4-4', chapterNumber: 4, stepLabel: '4.4', title: 'Fix Invalid Default Gateway', status: 'playable', xp: 120,
+        concept: 'Hosts send remote-subnet packets to their Default Gateway IP. A wrong gateway silently breaks off-subnet reachability even when cables are green.',
+        analogy: 'Addressing an international parcel to the wrong post office street number.',
+        task: 'Library PC (10.10.1.10/24) has gateway 10.10.1.99 instead of Core Router (10.10.1.1). Fix its gateway to reach Ticket Server (10.20.1.10).',
+        hint: 'Click Library PC → IPv4 tab → set Default Gateway to 10.10.1.1.',
+        ui: UI_CH4_IP, defaultSrcId: 'pc-a', defaultDstIp: '10.20.1.10',
+        createStartTopology: () => {
+          const t = twoSubnetTopology({ routed: true });
+          const pc = t.devices.find((d) => d.id === 'pc-a');
+          if (pc) pc.interfaces[0].defaultGateway = '10.10.1.99';
+          return t;
+        },
+        createExampleTopology: () => twoSubnetTopology({ routed: true }),
+        verify: (topo) => {
+          const { probe } = quickPingCheck(topo, 'pc-a', '10.20.1.10');
+          return probe?.success
+            ? { passed: true, headline: 'Gateway fixed!', detail: `Remote reply received in ${(probe.rttMs ?? 0).toFixed(1)} ms.` }
+            : { passed: false, headline: 'Gateway unreachable', detail: 'Library PC cannot hand off packets to Core Router.', suggestion: 'Set default gateway to 10.10.1.1.' };
+        },
+      },
     ],
   },
   {
@@ -670,6 +719,48 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
           return probe?.success
             ? { passed: true, headline: 'Multi-hop static routing verified!', detail: `RTT ${(probe.rttMs ?? 0).toFixed(1)} ms.` }
             : { passed: false, headline: `Blocked (${probe?.dropReason ?? 'NO_ROUTE'})`, detail: 'Add routes in BOTH directions.' };
+        },
+      },
+      {
+        id: 'l-5-3', chapterNumber: 5, stepLabel: '5.3', title: 'Cold vs Warm ARP Resolution', status: 'playable', xp: 110,
+        concept: 'On the first ping, a host broadcasts an ARP Request to discover the peer MAC address. Subsequent pings reuse the cached MAC (warm ARP).',
+        analogy: 'Asking a room "Who is Sarah?" once, then remembering her face all day.',
+        task: 'Wire Rakhib PC to Gungun PC, send Ping, and inspect Trace to verify ARP Request precedes ICMP Echo.',
+        hint: 'Use Wire (W) to connect both PCs, then check Trace in Advanced View.',
+        ui: UI_CH4_IP, defaultSrcId: 'pc-alice', defaultDstIp: '10.10.1.20',
+        createStartTopology: () => twoPcTopology(false),
+        createExampleTopology: () => twoPcTopology(true),
+        verify: (topo) => {
+          const { probe, sim } = quickPingCheck(topo, 'pc-alice', '10.10.1.20');
+          const sawArp = sim.getFullTrace().some((e) => e.protocol === 'ARP');
+          return probe?.success && sawArp
+            ? { passed: true, headline: 'ARP → ICMP verified!', detail: 'Cold ARP resolved MAC before ICMP left the host.' }
+            : { passed: false, headline: 'No ARP resolution yet', detail: 'Connect Rakhib and Gungun first.' };
+        },
+      },
+      {
+        id: 'l-5-4', chapterNumber: 5, stepLabel: '5.4', title: 'Default Route (0.0.0.0/0) & LPM', status: 'playable', xp: 140,
+        concept: 'A default route (0.0.0.0/0) catches all unknown destinations — routers always prefer a more specific /24 prefix over /0 via longest-prefix match.',
+        analogy: 'A highway "All Other Destinations" sign used only when no city exit matches.',
+        task: 'Add a default route 0.0.0.0/0 via 10.99.1.1 (eth1) on Dorm Router and return route 10.30.1.0/24 via 10.99.1.2 (eth0) on Core Router.',
+        hint: 'Select Dorm Router → Routes → 0.0.0.0 / 0 via 10.99.1.1 (eth1).',
+        ui: UI_CH4_IP, defaultSrcId: 'pc-dorm', defaultDstIp: '10.20.1.10',
+        createStartTopology: () => twoSubnetTopology({ routed: true, withSecondRouter: true, staticRouteAdded: false }),
+        createExampleTopology: () => {
+          const t = twoSubnetTopology({ routed: true, withSecondRouter: true, staticRouteAdded: false });
+          t.devices.find((d) => d.id === 'rtr-dorm')!.staticRoutes = [
+            { id: 'sr-def', prefix: '0.0.0.0', prefixLength: 0, nextHopIp: '10.99.1.1', egressPortId: 'eth1' },
+          ];
+          t.devices.find((d) => d.id === 'rtr-core')!.staticRoutes = [
+            { id: 'sr-ret', prefix: '10.30.1.0', prefixLength: 24, nextHopIp: '10.99.1.2', egressPortId: 'eth0' },
+          ];
+          return t;
+        },
+        verify: (topo) => {
+          const { probe } = quickPingCheck(topo, 'pc-dorm', '10.20.1.10');
+          return probe?.success
+            ? { passed: true, headline: 'Default route + return path live!', detail: `RTT ${(probe.rttMs ?? 0).toFixed(1)} ms.` }
+            : { passed: false, headline: 'Route missing', detail: 'Add 0.0.0.0/0 on Dorm Router and return route on Core Router.' };
         },
       },
     ],
@@ -712,6 +803,48 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
           return probe?.success ? { passed: true, headline: 'Trunk restored!', detail: `RTT ${(probe.rttMs ?? 0).toFixed(1)} ms.` } : { passed: false, headline: 'Link still down', detail: 'Click the red cut cable and repair it.' };
         },
       },
+      {
+        id: 'l-6-3', chapterNumber: 6, stepLabel: '6.3', title: 'Propagation Delay vs Queue Latency', status: 'playable', xp: 140,
+        concept: 'High latency comes from two different sources: long physical distance (propagation delay) or saturated queues (bufferbloat). Diagnose which one dominates.',
+        analogy: 'Waiting in a traffic jam (queue) vs driving across a long desert highway (propagation).',
+        task: 'Lower Core → Server propagation delay from 35 ms to ≤ 8 ms AND raise capacity above 5 Mbps.',
+        hint: 'Click Core Router ↔ Ticket Server → set Delay ≤ 8 ms and Bandwidth ≥ 10 Mbps.',
+        ui: UI_FULL, primaryLinkId: 'lr2', defaultSrcId: 'pc-a', defaultDstIp: '10.20.1.10',
+        streamConfig: { srcDeviceId: 'pc-a', dstIp: '10.20.1.10', rateBps: 2_400_000 },
+        createStartTopology: () => {
+          const t = twoSubnetTopology({ routed: true, linkBw: 1_000_000, queueCap: 24 });
+          t.links[1].propagationDelayMs = 35;
+          return t;
+        },
+        createExampleTopology: () => {
+          const t = twoSubnetTopology({ routed: true, linkBw: 10_000_000, queueCap: 12 });
+          t.links[1].propagationDelayMs = 4;
+          return t;
+        },
+        verify: (topo) => {
+          const s = quickStreamCheck(topo, 'pc-a', '10.20.1.10');
+          return s.success && s.dropRate <= 0.05 && (s.rttMs ?? 999) <= 35
+            ? { passed: true, headline: 'Low-latency trunk achieved!', detail: `RTT ${(s.rttMs ?? 0).toFixed(1)} ms · Loss ${(s.dropRate * 100).toFixed(1)}%.` }
+            : { passed: false, headline: 'Still slow or congested', detail: `RTT: ${s.rttMs?.toFixed(1) ?? 'dropped'} ms.`, suggestion: 'Set Delay ≤ 8 ms and Bandwidth ≥ 10 Mbps.' };
+        },
+      },
+      {
+        id: 'l-6-4', chapterNumber: 6, stepLabel: '6.4', title: 'Build a High-Speed Fiber Bypass', status: 'playable', xp: 150,
+        concept: 'Resilient networks do not wait on a slow damaged link — they install a parallel healthy path that carries the full load.',
+        analogy: 'Opening a new express bridge around a flooded one-lane road.',
+        task: 'Replace or upgrade the cut 1 Mbps link so Ticket Server stays reachable at ≤ 5% loss under 2.4 Mbps load.',
+        hint: 'Repair Core Router ↔ Ticket Server and raise its bandwidth to 10 Mbps+.',
+        ui: UI_FULL, primaryLinkId: 'lr2', defaultSrcId: 'pc-a', defaultDstIp: '10.20.1.10',
+        streamConfig: { srcDeviceId: 'pc-a', dstIp: '10.20.1.10', rateBps: 2_400_000 },
+        createStartTopology: () => twoSubnetTopology({ routed: true, linkBw: 1_000_000, trunkUp: false }),
+        createExampleTopology: () => twoSubnetTopology({ routed: true, linkBw: 10_000_000, trunkUp: true }),
+        verify: (topo) => {
+          const s = quickStreamCheck(topo, 'pc-a', '10.20.1.10');
+          return s.success && s.dropRate <= 0.05 && (s.rttMs ?? 999) <= 80
+            ? { passed: true, headline: 'Resilient high-speed path verified!', detail: `Loss ${(s.dropRate * 100).toFixed(1)}% · RTT ${(s.rttMs ?? 0).toFixed(1)} ms.` }
+            : { passed: false, headline: 'Path down or overloaded', detail: `Loss: ${(s.dropRate * 100).toFixed(1)}%.`, suggestion: 'Restore link UP and raise speed to ≥ 10 Mbps.' };
+        },
+      },
     ],
   },
   {
@@ -745,6 +878,39 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
         ui: UI_FULL,
         createStartTopology: () => twoSubnetTopology({ routed: true }), createExampleTopology: () => twoSubnetTopology({ routed: true }),
         verify: () => ({ passed: true, headline: 'Noted!', detail: 'TCP cwnd planned in roadmap.' }),
+      },
+      {
+        id: 'l-7-3', chapterNumber: 7, stepLabel: '7.3', title: 'Port Multiplexing (:22 vs :53 vs :443)', status: 'playable', xp: 110,
+        concept: 'Transport-layer port numbers let a single IP address serve web (:443), DNS (:53), and admin SSH (:22) simultaneously without mixing packets.',
+        analogy: 'Apartment numbers inside one street address so mail reaches the right person.',
+        task: 'Ensure Campus PC reaches Ticket Server cleanly on HTTPS (:443) across the firewall.',
+        hint: 'Connect or inspect Firewall ACLs and run Check Step.',
+        ui: UI_FULL, defaultSrcId: 'pc-user', defaultDstIp: '10.10.1.20',
+        createStartTopology: () => {
+          const t = firewallLabTopology(false);
+          t.links[1].up = false;
+          return t;
+        },
+        createExampleTopology: () => firewallLabTopology(false),
+        verify: (topo) => {
+          const sim = new NetworkSimulator(topo);
+          const pid = sim.sendHttpModelCheck('pc-user', '10.10.1.20');
+          sim.advanceTo(2_000);
+          const p = sim.getProbes().find((x) => x.probeId === pid);
+          return p?.success
+            ? { passed: true, headline: 'Port :443 delivered!', detail: `HTTPS reachable at ${(p.rttMs ?? 0).toFixed(1)} ms.` }
+            : { passed: false, headline: 'Port :443 unreachable', detail: 'Repair the Firewall ↔ Server link.' };
+        },
+      },
+      {
+        id: 'l-7-4', chapterNumber: 7, stepLabel: '7.4', title: 'Flow Control vs Congestion Control', status: 'coming-soon', xp: 0,
+        concept: 'Flow control protects a slow receiver (rwnd), while congestion control protects the network core (cwnd). TCP obeys min(rwnd, cwnd).',
+        analogy: 'Driving no faster than your friend can read signs (rwnd) OR the highway speed limit (cwnd).',
+        task: 'Read the full comparison in Learn More, then press Check Step.',
+        hint: 'Open Learn More for worked rwnd/cwnd examples.',
+        ui: UI_FULL,
+        createStartTopology: () => twoSubnetTopology({ routed: true }), createExampleTopology: () => twoSubnetTopology({ routed: true }),
+        verify: () => ({ passed: true, headline: 'Concept reviewed!', detail: 'TCP rwnd vs cwnd planned for interactive simulation.' }),
       },
     ],
   },
@@ -791,6 +957,58 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
             : { passed: false, headline: 'NXDOMAIN — record missing', detail: 'Add tickets.festival.edu → 10.10.1.10.' };
         },
       },
+      {
+        id: 'l-8-3', chapterNumber: 8, stepLabel: '8.3', title: 'Full Boot: DHCP → DNS → Ping', status: 'playable', xp: 150,
+        concept: 'Real laptops chain three protocols at startup: DHCP gets network config, DNS resolves names, then ICMP/HTTP reaches the service.',
+        analogy: 'Check in at a hotel (DHCP), look up the restaurant address (DNS), then walk there (Ping/HTTP).',
+        task: 'Wire Blank Laptop AND add tickets.festival.edu → 10.10.1.10 on DNS Server.',
+        hint: 'Connect Blank Laptop → Campus Switch, then add the DNS A-record.',
+        ui: UI_FULL, defaultSrcId: 'pc-guest', defaultDstIp: '10.10.1.10', defaultHostname: 'tickets.festival.edu',
+        createStartTopology: () => dhcpDnsTopology(false, false),
+        createExampleTopology: () => dhcpDnsTopology(true, true),
+        verify: (topo) => {
+          const sim = new NetworkSimulator(topo);
+          const d = sim.requestDhcpLease('pc-guest', 'd');
+          sim.advanceTo(1_500);
+          const dp = sim.getProbes().find((x) => x.probeId === d);
+          const q = sim.sendDnsLookup('pc-guest', '10.10.1.53', 'tickets.festival.edu', 'q');
+          sim.advanceTo(3_000);
+          const qp = sim.getProbes().find((x) => x.probeId === q);
+          if (!dp?.success) return { passed: false, headline: 'Step 1 failed: No DHCP lease', detail: 'Wire Blank Laptop to Campus Switch.' };
+          if (qp?.resolvedIp !== '10.10.1.10') return { passed: false, headline: 'Step 2 failed: DNS NXDOMAIN', detail: 'Add tickets.festival.edu → 10.10.1.10.' };
+          const ping = sim.sendPing('pc-guest', qp.resolvedIp, 56, 'p');
+          sim.advanceTo(4_500);
+          const pp = sim.getProbes().find((x) => x.probeId === ping);
+          return pp?.success
+            ? { passed: true, headline: 'Full boot chain passed!', detail: `DHCP ${dp.assignedIp} → DNS 10.10.1.10 → Ping OK.` }
+            : { passed: false, headline: 'Ping failed after DNS', detail: 'Check Ticket Server link.' };
+        },
+      },
+      {
+        id: 'l-8-4', chapterNumber: 8, stepLabel: '8.4', title: 'Triage DNS Outage vs Missing Record', status: 'playable', xp: 140,
+        concept: 'If DNS times out completely, check the link to the DNS server; if it replies NXDOMAIN, the server is alive but the record is missing.',
+        analogy: 'No phone signal (link down) vs the number not saved in contacts (NXDOMAIN).',
+        task: 'Repair the severed DNS Server ↔ Campus Switch cable so lookups succeed.',
+        hint: 'Click the red dashed link on DNS Server and bring it UP.',
+        ui: UI_FULL, defaultSrcId: 'pc-guest', defaultDstIp: '10.10.1.10', defaultHostname: 'tickets.festival.edu',
+        createStartTopology: () => {
+          const t = dhcpDnsTopology(true, true);
+          t.links[1].up = false;
+          return t;
+        },
+        createExampleTopology: () => dhcpDnsTopology(true, true),
+        verify: (topo) => {
+          const sim = new NetworkSimulator(topo);
+          sim.requestDhcpLease('pc-guest', 'd');
+          sim.advanceTo(1_500);
+          const q = sim.sendDnsLookup('pc-guest', '10.10.1.53', 'tickets.festival.edu', 'q');
+          sim.advanceTo(3_000);
+          const qp = sim.getProbes().find((x) => x.probeId === q);
+          return qp?.resolvedIp === '10.10.1.10'
+            ? { passed: true, headline: 'DNS server back online!', detail: 'Resolved tickets.festival.edu → 10.10.1.10.' }
+            : { passed: false, headline: 'DNS unreachable', detail: 'Repair DNS Server ↔ Campus Switch link.' };
+        },
+      },
     ],
   },
   {
@@ -835,6 +1053,62 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
             : { passed: false, headline: 'ACL incomplete', detail: `SSH: ${sp?.dropReason ?? 'ALLOWED'} · HTTPS: ${hp?.success ? 'OK' : 'blocked'}.` };
         },
       },
+      {
+        id: 'l-9-3', chapterNumber: 9, stepLabel: '9.3', title: 'ACL Order Trap (First-Match-Wins)', status: 'playable', xp: 160,
+        concept: 'Firewalls read rules top-to-bottom and stop at the first match. A broad ALLOW placed above a specific DENY silently defeats your block.',
+        analogy: 'A bouncer with "Let everyone in" written on line 1 never reads "Except VIP backstage" on line 2.',
+        task: 'Remove the overly broad top ALLOW ANY rule on Campus Firewall so the DENY SSH :22 rule actually takes effect while HTTPS :443 stays open.',
+        hint: 'Click Campus Firewall → ACL tab → delete the "Allow ALL" rule sitting above "Block SSH :22".',
+        ui: UI_FULL, defaultSrcId: 'pc-user', defaultDstIp: '10.10.1.20',
+        createStartTopology: () => {
+          const t = firewallLabTopology(true);
+          t.devices.find((d) => d.id === 'fw-main')!.aclRules!.unshift({
+            id: 'broad-allow', label: 'Allow ALL (trap!)', action: 'allow',
+            srcPrefix: '0.0.0.0', srcPrefixLength: 0, dstPrefix: '10.10.1.20', dstPrefixLength: 32, protocol: 'ANY', enabled: true,
+          });
+          return t;
+        },
+        createExampleTopology: () => firewallLabTopology(true),
+        verify: (topo) => {
+          const sim = new NetworkSimulator(topo);
+          const ssh = sim.sendTcpPortProbe('pc-user', '10.10.1.20', 22, 'SSH', 'ssh');
+          const https = sim.sendHttpModelCheck('pc-user', '10.10.1.20');
+          sim.advanceTo(2_500);
+          const sp = sim.getProbes().find((p) => p.probeId === ssh);
+          const hp = sim.getProbes().find((p) => p.probeId === https);
+          return sp?.dropReason === 'ACL_DENY' && hp?.success
+            ? { passed: true, headline: 'Rule order fixed!', detail: 'First-match-wins now blocks SSH :22 and passes HTTPS :443.' }
+            : { passed: false, headline: 'Broad rule still overriding DENY', detail: `SSH: ${sp?.dropReason ?? 'ALLOWED'}.`, suggestion: 'Remove or disable the top Allow ALL rule.' };
+        },
+      },
+      {
+        id: 'l-9-4', chapterNumber: 9, stepLabel: '9.4', title: 'Keep Web Alive While Blocking ICMP', status: 'playable', xp: 150,
+        concept: 'Selective filtering can drop diagnostic ICMP pings while allowing production HTTPS :443 traffic cleanly.',
+        analogy: 'Disabling doorbells after hours while keeping the side ticket window open.',
+        task: 'Add an ACL rule denying ICMP to 10.10.1.20/32 while preserving HTTPS :443.',
+        hint: 'Campus Firewall → ACL tab → deny ICMP dst 10.10.1.20/32.',
+        ui: UI_FULL, defaultSrcId: 'pc-user', defaultDstIp: '10.10.1.20',
+        createStartTopology: () => firewallLabTopology(false),
+        createExampleTopology: () => {
+          const t = firewallLabTopology(false);
+          t.devices.find((d) => d.id === 'fw-main')!.aclRules = [{
+            id: 'deny-icmp', label: 'Drop ICMP', action: 'deny',
+            srcPrefix: '0.0.0.0', srcPrefixLength: 0, dstPrefix: '10.10.1.20', dstPrefixLength: 32, protocol: 'ICMP', enabled: true,
+          }];
+          return t;
+        },
+        verify: (topo) => {
+          const sim = new NetworkSimulator(topo);
+          const ping = sim.sendPing('pc-user', '10.10.1.20', 56, 'icmp');
+          const https = sim.sendHttpModelCheck('pc-user', '10.10.1.20');
+          sim.advanceTo(2_500);
+          const pp = sim.getProbes().find((p) => p.probeId === ping);
+          const hp = sim.getProbes().find((p) => p.probeId === https);
+          return pp?.dropReason === 'ACL_DENY' && hp?.success
+            ? { passed: true, headline: 'Selective ICMP block verified!', detail: 'Ping dropped with ACL_DENY, HTTPS :443 still green.' }
+            : { passed: false, headline: 'Policy incomplete', detail: `ICMP: ${pp?.dropReason ?? 'ALLOWED'} · HTTPS: ${hp?.success ? 'OK' : 'blocked'}.` };
+        },
+      },
     ],
   },
   {
@@ -868,6 +1142,36 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
         ui: UI_FULL,
         createStartTopology: () => wifiLabTopology(true), createExampleTopology: () => wifiLabTopology(true),
         verify: () => ({ passed: true, headline: 'Course track complete!', detail: 'Explore Mission Mode and open Sandbox next.' }),
+      },
+      {
+        id: 'l-10-3', chapterNumber: 10, stepLabel: '10.3', title: 'Expand Wi-Fi AP Radius', status: 'simplified', xp: 140,
+        concept: 'Instead of moving stationary devices, network engineers also tune AP placement and coverage radius to eliminate dead zones.',
+        analogy: 'Raising a lamp higher so it lights the far corner of the room.',
+        task: 'Keep Mobile Scanner at x=12.8 and raise Courtyard Wi-Fi AP radius until connectivity passes with 0 OUT_OF_RANGE drops.',
+        hint: 'Click Courtyard Wi-Fi AP → raise Wi-Fi Radius slider above 13.',
+        ui: UI_FULL, defaultSrcId: 'pc-scan', defaultDstIp: '10.10.1.10',
+        createStartTopology: () => wifiLabTopology(false),
+        createExampleTopology: () => {
+          const t = wifiLabTopology(false);
+          t.devices.find((d) => d.id === 'ap-1')!.wifiRadius = 15;
+          return t;
+        },
+        verify: (topo) => {
+          const { probe } = quickPingCheck(topo, 'pc-scan', '10.10.1.10');
+          return probe?.success
+            ? { passed: true, headline: 'Dead zone covered!', detail: `Scanner reachable at ${(probe.rttMs ?? 0).toFixed(1)} ms.` }
+            : { passed: false, headline: 'Still out of range', detail: 'Increase AP radius or move scanner closer.' };
+        },
+      },
+      {
+        id: 'l-10-4', chapterNumber: 10, stepLabel: '10.4', title: 'ISP Peering & Autonomous Systems', status: 'coming-soon', xp: 0,
+        concept: 'The global Internet is tens of thousands of Autonomous Systems (ASes) peering via BGP-4 to exchange reachability prefixes and failover paths.',
+        analogy: 'International airlines sharing flight routes across partner airports when one runway closes.',
+        task: 'Read the full BGP/OSPF/NAT architecture guide in Learn More, then press Check Step.',
+        hint: 'Open Learn More for the end-to-end packet journey.',
+        ui: UI_FULL,
+        createStartTopology: () => wifiLabTopology(true), createExampleTopology: () => wifiLabTopology(true),
+        verify: () => ({ passed: true, headline: 'All 10 chapters explored!', detail: 'Try Challenge Sandbox to test mastery across combined layers.' }),
       },
     ],
   },
