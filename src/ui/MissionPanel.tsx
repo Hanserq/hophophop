@@ -90,7 +90,9 @@ export function MissionPanel({
       <div className="panel-header">
         <div className="panel-title">
           <ShieldCheck size={15} color="#2563eb" />
-          <span>Campaign ({totalCampaignPassed}/{totalCampaignStages})</span>
+          <span>
+            Campaign ({totalCampaignPassed}/{totalCampaignStages})
+          </span>
         </div>
         <button className="btn btn-icon btn-sm" onClick={onCollapse} title="Collapse mission panel">
           <ChevronLeft size={14} />
@@ -98,40 +100,28 @@ export function MissionPanel({
       </div>
 
       <div className="panel-body">
-        <div className="mission-switcher" role="tablist" aria-label="Campaign missions">
-          {CAMPAIGN_MISSIONS.map((m) => {
-            const done = m.stages.filter((s) => passedStages[s.id]).length;
-            const total = m.stages.length;
-            const complete = done === total;
-            return (
-              <button
-                key={m.id}
-                role="tab"
-                aria-selected={m.id === mission.id}
-                className={`mission-chip ${m.id === mission.id ? 'active' : ''} ${complete ? 'complete' : ''}`}
-                onClick={() => {
-                  onSelectMission(m.id);
-                  setShowHint(false);
-                }}
-                title={`${m.title} — ${m.subtitle}`}
-              >
-                <div className="mission-chip-top">
-                  <span>{m.icon} {m.difficulty}</span>
-                  <span style={{ color: complete ? '#059669' : undefined }}>
-                    {complete ? '✓ ' : ''}
-                    {done}/{total}
-                  </span>
-                </div>
-                <div className="mission-chip-title">{SHORT_TITLES[m.id]}</div>
-              </button>
-            );
-          })}
-        </div>
-
+        <select
+          className="mission-select"
+          aria-label="Campaign mission"
+          value={mission.id}
+          onChange={(e) => {
+            onSelectMission(e.target.value as MissionId);
+            setShowHint(false);
+          }}
+        >
+          {CAMPAIGN_MISSIONS.map((m) => (
+            <option key={m.id} value={m.id}>
+              {SHORT_TITLES[m.id]} · {m.difficulty} · {m.stages.filter((st) => passedStages[st.id]).length}/
+              {m.stages.length}
+            </option>
+          ))}
+        </select>
         <div className="stage-pills">
           {stages.map((s, idx) => (
             <button
               key={s.id}
+              title={s.title}
+              aria-current={idx === currentStageIdx ? 'step' : undefined}
               className={`stage-pill ${idx === currentStageIdx ? 'current' : ''} ${passedStages[s.id] ? 'passed' : ''}`}
               onClick={() => {
                 onSelectStage(idx);
@@ -144,43 +134,14 @@ export function MissionPanel({
           ))}
         </div>
 
-        <div className="mission-box">
-          <div style={{ fontSize: '10px', fontWeight: 800, color: '#2563eb', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            {mission.title} · Stage {stage.index}/{stages.length}
-          </div>
-          <h4>{stage.title}</h4>
-          <p>{stage.problem}</p>
-        </div>
-
-        <div className="predict-box">
-          <div className="predict-label">Predict First</div>
-          <div className="predict-prompt">{stage.prediction.prompt}</div>
-          {stage.prediction.options.map((opt) => {
-            const isChosen = chosenId === opt.id;
-            const cls = isChosen ? (opt.isBest ? 'correct' : 'wrong') : '';
-            return (
-              <button
-                key={opt.id}
-                className={`predict-option ${cls}`}
-                onClick={() => {
-                  setSelectedPred((prev) => ({ ...prev, [stage.id]: opt.id }));
-                  if (opt.isBest) onPredictCorrect?.(stage.id);
-                }}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
-          {chosenOption && (
-            <div className="predict-feedback">
-              <strong>{chosenOption.isBest ? 'Nice call: ' : 'Check the model: '}</strong>
-              {chosenOption.feedback}
-            </div>
-          )}
-        </div>
-
+        <section className="mission-focus">
+          <small>
+            Stage {stage.index} of {stages.length} · {isStagePassed ? 'Passed' : 'In progress'}
+          </small>
+          <h3>{stage.title}</h3>
+        </section>
         <div className="card">
-          <div className="card-title">Objective (Checked on Real Sim State)</div>
+          <div className="card-title">Objective</div>
           <div style={{ fontSize: '12px', lineHeight: 1.4, color: '#0f172a' }}>{stage.objectiveLabel}</div>
 
           {stage.id === 'stage-connect' && (
@@ -206,10 +167,7 @@ export function MissionPanel({
           )}
 
           {stage.id === 'stage-repair' && (
-            <button
-              className={`btn btn-sm ${faultApplied ? '' : 'btn-danger'}`}
-              onClick={onTriggerFault}
-            >
+            <button className={`btn btn-sm ${faultApplied ? '' : 'btn-danger'}`} onClick={onTriggerFault}>
               <Scissors size={12} />
               {faultApplied ? 'Re-Trigger Trunk Cut' : 'Simulate Trunk Cut'}
             </button>
@@ -222,14 +180,20 @@ export function MissionPanel({
           )}
 
           {stage.id === 'dns-add-record' && (
-            <button className="btn btn-violet btn-sm" onClick={() => onDnsLookupNow('pc-lib', 'tickets.festival.edu')}>
+            <button
+              className="btn btn-violet btn-sm"
+              onClick={() => onDnsLookupNow('pc-lib', 'tickets.festival.edu')}
+            >
               <Search size={12} /> DNS Lookup (tickets.festival.edu)
             </button>
           )}
 
           {stage.id === 'dns-resolve-reach' && (
             <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
-              <button className="btn btn-violet btn-sm" onClick={() => onDnsLookupNow('pc-guest', 'tickets.festival.edu')}>
+              <button
+                className="btn btn-violet btn-sm"
+                onClick={() => onDnsLookupNow('pc-guest', 'tickets.festival.edu')}
+              >
                 <Search size={12} /> DNS Lookup
               </button>
               <button className="btn btn-emerald btn-sm" onClick={() => onPingNow('pc-guest')}>
@@ -238,7 +202,9 @@ export function MissionPanel({
             </div>
           )}
 
-          {(stage.id === 'loop-break' || stage.id === 'loop-replace-hub' || stage.id === 'loop-verify-unicast') && (
+          {(stage.id === 'loop-break' ||
+            stage.id === 'loop-replace-hub' ||
+            stage.id === 'loop-verify-unicast') && (
             <button className="btn btn-emerald btn-sm" onClick={() => onPingNow('pc-desk')}>
               <Play size={12} /> Test Ping
             </button>
@@ -293,11 +259,46 @@ export function MissionPanel({
 
         {showHint && <div className="hint-box">{stage.hint}</div>}
 
+        <details key={stage.id}>
+          <summary>Mission briefing</summary>
+          <p>{mission.title}</p>
+          <p>{stage.problem}</p>
+        </details>
+        <details key={'predict' + stage.id}>
+          <summary>Make a prediction</summary>
+          <div className="predict-box">
+            <div className="predict-label">Predict First</div>
+            <div className="predict-prompt">{stage.prediction.prompt}</div>
+            {stage.prediction.options.map((opt) => {
+              const isChosen = chosenId === opt.id;
+              const cls = isChosen ? (opt.isBest ? 'correct' : 'wrong') : '';
+              return (
+                <button
+                  key={opt.id}
+                  className={`predict-option ${cls}`}
+                  onClick={() => {
+                    setSelectedPred((prev) => ({ ...prev, [stage.id]: opt.id }));
+                    if (opt.isBest) onPredictCorrect?.(stage.id);
+                  }}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+            {chosenOption && (
+              <div className="predict-feedback">
+                <strong>{chosenOption.isBest ? 'Nice call: ' : 'Check the model: '}</strong>
+                {chosenOption.feedback}
+              </div>
+            )}
+          </div>
+        </details>
         {allMissionPassed && (
           <div className="check-result pass">
             <h5>Mission Complete!</h5>
             <div>
-              All {stages.length} stages in {mission.title} passed against the live simulator. Pick another mission above or explore Sandbox mode!
+              All {stages.length} stages in {mission.title} passed against the live simulator. Pick another
+              mission above or explore Sandbox mode!
             </div>
           </div>
         )}
@@ -308,8 +309,13 @@ export function MissionPanel({
           <button className="btn btn-primary" style={{ flex: 1 }} onClick={onCheckStage}>
             Check My Network
           </button>
-          <button className="btn btn-icon" onClick={() => setShowHint((h) => !h)} title="Toggle hint">
-            <Lightbulb size={15} color="#d97706" />
+          <button
+            className="btn"
+            aria-expanded={showHint}
+            onClick={() => setShowHint((h) => !h)}
+            title="Toggle hint"
+          >
+            <Lightbulb size={15} color="#d97706" /> Hint
           </button>
         </div>
         {isStagePassed && currentStageIdx < stages.length - 1 && (

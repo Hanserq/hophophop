@@ -1,0 +1,952 @@
+:root {
+  --paper: #f5f7fa;
+  --line: #dce3eb;
+  --blue: #2056ac;
+  --text: #162a42;
+  --soft: #50657b;
+}
+.app-shell {
+  color: var(--text);
+  font-family: Inter, system-ui, sans-serif;
+}
+.app-shell :focus-visible {
+  outline: 3px solid #4284df;
+  outline-offset: 2px;
+}
+.app-shell .lc-view-enter {
+  animation: none;
+}
+.app-shell .topbar {
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 64px;
+  padding: 0 20px;
+  gap: 14px;
+  background: white !important;
+  color: var(--text) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0;
+  box-shadow: none !important;
+  overflow: visible;
+  flex-wrap: nowrap;
+}
+.topbar .brand {
+  flex: none;
+}
+.app-shell .topbar .brand-title,
+.app-shell .topbar .brand-sub {
+  color: var(--text) !important;
+}
+.workspace-tools,
+.workspace-menu,
+.workspace-tools > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.workspace-tools {
+  flex: 1;
+  min-width: 0;
+}
+.workspace-tools > div:not(.topbar-spacer) {
+  flex: none;
+}
+.app-shell .topbar .segmented {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  padding: 0;
+}
+.app-shell .topbar .segmented button,
+.menu-toggle {
+  background: white !important;
+  color: var(--soft) !important;
+  font: 600 13px system-ui;
+  padding: 9px 10px;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: none !important;
+}
+.app-shell .topbar .segmented button:is(.active, :hover),
+.menu-toggle:hover {
+  background: #edf3fc !important;
+  color: var(--blue) !important;
+}
+.topbar .topbar-actions .btn {
+  color: var(--text) !important;
+  background: white !important;
+  border: 1px solid var(--line) !important;
+}
+.menu-toggle {
+  display: none;
+}
+.app-shell button.primary,
+.lab-window button.primary,
+.events > div:first-of-type button:first-child {
+  background: var(--blue) !important;
+  color: white !important;
+  border: 0;
+  border-radius: 6px;
+  padding: 10px 15px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.app-shell button.primary:hover {
+  background: #173e7a !important;
+}
+.app-shell button.primary:disabled {
+  opacity: 0.65;
+}
+.course-home {
+  height: 100%;
+  overflow: auto;
+  background: var(--paper);
+  padding: 110px 28px 80px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.course-wrap {
+  max-width: 1130px;
+  margin: auto;
+}
+.course-home button {
+  background: none;
+  border: 0;
+  color: var(--blue);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  text-align: left;
+}
+.intro,
+.course-layout {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  align-items: center;
+  gap: 7%;
+}
+.intro {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 38px;
+  margin-bottom: 34px;
+}
+.intro small,
+.mission-focus small {
+  color: var(--blue);
+  font-weight: 650;
+  font-size: 14px;
+}
+.intro h1 {
+  font-size: clamp(36px, 4vw, 56px);
+  line-height: 1.06;
+  letter-spacing: -0.048em;
+  margin: 14px 0;
+  font-weight: 700;
+  max-width: 585px;
+  color: var(--text);
+}
+.intro p {
+  max-width: 535px;
+  font-size: 17px;
+  margin: 16px 0 22px;
+  color: var(--soft);
+}
+.intro button + span {
+  display: inline-block;
+  margin: 10px 12px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.intro figure,
+.practice {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 0;
+}
+.intro figure {
+  padding: 24px;
+}
+.intro figure button {
+  padding-bottom: 0;
+  font-size: 14px;
+}
+.intro figcaption {
+  font-weight: 650;
+}
+.route {
+  display: flex;
+  align-items: center;
+  padding: 28px 0;
+  border-block: 1px solid #edf1f6;
+  margin: 16px 0 4px;
+}
+.route div {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.route code {
+  font-size: 11px;
+  color: var(--soft);
+}
+.route svg {
+  color: var(--blue);
+  width: 33px;
+  height: 33px;
+  stroke-width: 1.5;
+}
+.route i {
+  height: 2px;
+  background: #89abd8;
+  flex: 1;
+  margin: -38px 0 0;
+}
+.course-layout {
+  align-items: start;
+}
+.course-layout h2 {
+  font-size: 23px;
+  margin: 0 0 15px;
+  letter-spacing: -0.03em;
+}
+.levels {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+}
+.levels button {
+  color: var(--soft);
+  text-transform: capitalize;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 5px;
+}
+.levels button[aria-pressed='true'],
+.levels button:hover {
+  background: #dfebfb;
+  color: #184883;
+}
+.course-home .chapter-link {
+  display: grid;
+  grid-template-columns: 32px 1fr auto 18px;
+  width: 100%;
+  padding: 19px 4px;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+}
+.chapter-link code {
+  color: var(--blue);
+}
+.chapter-link span span,
+.chapter-link > span:nth-child(3),
+.practice small {
+  display: block;
+  font-size: 13px;
+  font-weight: 450;
+  color: var(--soft);
+  margin-top: 3px;
+}
+.chapter-link b {
+  font-size: 17px;
+}
+.practice {
+  margin-bottom: 26px;
+  overflow: hidden;
+}
+.practice button {
+  display: flex;
+  width: 100%;
+  gap: 16px;
+  padding: 14px 20px;
+  color: var(--text);
+}
+.practice button + button {
+  border-top: 1px solid var(--line);
+}
+.practice button svg {
+  color: var(--blue);
+  stroke-width: 1.6;
+  width: 21px;
+}
+.practice button:hover,
+.chapter-link:hover {
+  background: #edf3fc;
+}
+.course-home progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--blue);
+}
+.course-home details {
+  margin: 12px 0;
+}
+.app-shell summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--blue);
+}
+/* Instruction panels */
+.lesson-sidebar,
+.panel.panel-left,
+.lab-window {
+  background: white;
+  border: 1px solid var(--line);
+  color: var(--text);
+  box-shadow: 0 4px 20px #162a4217;
+}
+.lesson-sidebar,
+.panel.panel-left {
+  position: fixed;
+  z-index: 21;
+  top: 80px;
+  left: 16px;
+  width: 330px;
+  max-height: calc(100dvh - 192px);
+  overflow: auto;
+  border-radius: 10px;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.panel.panel-left {
+  bottom: auto;
+}
+.lesson-sidebar {
+  padding: 18px;
+}
+.lesson-sidebar .learn-dock-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+.lesson-sidebar .learn-dock-badge,
+.lesson-sidebar .learn-box-eyebrow {
+  font-size: 13px;
+  background: none;
+  color: var(--blue);
+  padding: 0;
+}
+.lesson-sidebar .learn-bar-spacer {
+  flex: 1;
+}
+.lesson-nav label {
+  display: block;
+  font-weight: 600;
+  margin: 9px 0;
+}
+.lesson-nav select,
+.mission-select {
+  display: block;
+  padding: 9px 6px;
+  width: 100%;
+  border: 1px solid #c4cfdd;
+  background: white;
+  color: var(--text);
+  font: 500 14px system-ui;
+  margin-top: 4px;
+  border-radius: 5px;
+}
+.lesson-nav details,
+.panel-left details {
+  font-size: 13px;
+  color: var(--soft);
+  padding: 7px 0;
+}
+.lesson-sidebar .learn-dock-grid {
+  display: block;
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.lesson-title,
+.mission-focus h3 {
+  font-size: 20px;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  margin: 5px 0;
+}
+.lesson-sidebar .learn-lesson-head {
+  display: block;
+}
+.lesson-sidebar .learn-lesson-head .badge {
+  display: inline-block;
+  margin-top: 8px;
+}
+.lesson-main p,
+.panel-left p {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 10px 0;
+}
+.analogy {
+  color: var(--soft);
+}
+.assignment,
+.panel-left .card {
+  background: #eef4fc;
+  border: 0;
+  border-left: 3px solid #4777bf;
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 0 6px 6px 0;
+}
+.lesson-sidebar .learn-actions-row,
+.lesson-sidebar .learn-inline-link {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.lesson-sidebar .learn-actions-row > div {
+  flex-wrap: wrap;
+}
+.lesson-sidebar .btn,
+.panel-left .btn {
+  min-height: 34px;
+  font-size: 13px;
+}
+.lesson-sidebar .learn-unlock-hint {
+  white-space: normal;
+  color: var(--soft);
+}
+.panel-left .panel-body {
+  padding: 14px 18px;
+  gap: 10px;
+}
+.panel-left .panel-body > * {
+  flex-shrink: 0;
+}
+.panel-left .panel-footer {
+  padding: 12px 18px;
+}
+.panel-left .card {
+  margin: 0;
+  font-size: 14px;
+}
+.panel-left .card > div {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+.panel-left .panel-footer .btn-primary {
+  background: var(--blue);
+}
+/* Lab */
+.lab-window {
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  width: min(1440px, 96vw);
+  height: 94dvh;
+  border-radius: 12px;
+  margin: auto;
+  background: var(--paper);
+  font: 14px/1.5 system-ui;
+}
+.lab-window::backdrop {
+  background: #10213988;
+}
+.lab-window > header {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 14px 24px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.lab-window h2,
+.lab-window h3 {
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+.lab-window h2 {
+  flex: 1;
+  font-size: 21px;
+}
+.lab-window h3 {
+  font-size: 18px;
+}
+.lab-window button,
+.lab-window select,
+.lab-window input {
+  background: white;
+  border: 1px solid #bac8d9;
+  border-radius: 5px;
+  color: var(--text);
+  padding: 8px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+.lab-window input {
+  cursor: text;
+}
+.lab-window button + button {
+  margin-left: 5px;
+}
+.netlab {
+  padding: 18px 24px;
+  gap: 14px;
+  font: inherit;
+  overflow-wrap: break-word;
+}
+.netlab .tabs {
+  max-width: 350px;
+  background: #e3eaf3;
+}
+.netlab .tabs button {
+  font-size: 14px;
+  background: transparent;
+  border: 0;
+  white-space: nowrap;
+}
+.netlab .tabs button.active {
+  background: white;
+  color: var(--blue);
+}
+.guide,
+.fault {
+  padding: 12px 16px;
+  background: #e8f0fc;
+  border-radius: 6px;
+  line-height: 1.6;
+}
+.guide strong {
+  margin-right: 12px;
+}
+.guide code {
+  font-size: 13px;
+  color: #143e78;
+}
+.fault {
+  background: white;
+}
+.lab-columns {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.87fr) minmax(340px, 1.28fr) minmax(290px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.lab-columns > .card,
+.packet-detail,
+.offline-pane {
+  border-radius: 8px;
+  box-shadow: none;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  background: white;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.lab-columns h3 small {
+  float: right;
+  font-size: 13px;
+  color: var(--soft);
+  font-weight: 500;
+}
+.lab-columns small {
+  font-size: 13px;
+  color: var(--soft);
+}
+.lab-columns .lab-list,
+.offline-pane .lab-list {
+  max-height: 42vh;
+}
+.examples button {
+  padding: 5px 7px;
+  font-size: 12px;
+  background: #eef3f9;
+  margin-bottom: 3px;
+}
+.lab-list pre {
+  font: 13px/1.55 monospace;
+  padding: 12px;
+}
+.events .lab-list button {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font: 12px/1.45 monospace;
+}
+.events .lab-list button span:nth-child(n + 3) {
+  grid-column: 1/-1;
+}
+.events .lab-list b {
+  color: var(--blue);
+}
+.packet-detail {
+  max-height: 65vh;
+  overflow: auto;
+}
+.packet-detail .card {
+  box-shadow: none;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.packet-detail .kv-grid {
+  grid-template-columns: 36% minmax(0, 1fr);
+}
+.packet-detail .kv-val {
+  white-space: normal;
+}
+@media (max-width: 1450px) {
+  [data-page='campus'] .menu-toggle {
+    display: block;
+  }
+  [data-page='campus'] .workspace-menu .segmented {
+    display: none;
+  }
+}
+@media (max-width: 1120px) {
+  .workspace-tools {
+    overflow-x: auto;
+  }
+  .menu-toggle {
+    display: block;
+  }
+  .workspace-menu .segmented {
+    display: none;
+  }
+  .intro,
+  .course-layout {
+    gap: 4%;
+    grid-template-columns: 1.4fr 1fr;
+  }
+}
+.workspace-menu .menu-toggle[aria-expanded='true'] + .segmented {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  top: 58px;
+  background: white !important;
+  box-shadow: 0 10px 20px #132c4930 !important;
+  padding: 8px !important;
+  border: 1px solid var(--line) !important;
+  align-items: stretch;
+}
+@media (max-width: 1000px) {
+  .lab-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .packet-detail {
+    max-height: none;
+  }
+  .lab-window {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .lab-window > header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+  }
+  .lab-window h2 {
+    display: none;
+  }
+  .lab-window > header > div {
+    margin-left: auto;
+  }
+  .netlab {
+    padding: 12px;
+  }
+  .intro,
+  .course-layout {
+    display: block;
+  }
+  .intro figure {
+    margin-top: 22px;
+  }
+  .course-layout {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 22px;
+  }
+  .course-layout > * {
+    width: 100%;
+  }
+}
+@media (max-width: 900px) {
+  .app-shell .topbar {
+    gap: 6px;
+    padding: 0 10px;
+    height: 58px;
+  }
+  .app-shell .brand-sub {
+    display: none;
+  }
+  .app-shell .brand-title {
+    font-size: 12px;
+  }
+  .app-shell .brand-icon-img {
+    width: 26px;
+    height: 26px;
+  }
+  .app-shell .topbar .brand {
+    margin-right: auto;
+  }
+  .workspace-menu .menu-toggle[aria-expanded='true'] + .segmented {
+    right: 10px;
+  }
+  .workspace-tools {
+    flex: 0 1 auto;
+  }
+  [data-page='campus'] .workspace-tools {
+    position: absolute;
+    left: 0;
+    top: 57px;
+    width: 100%;
+    padding: 3px 8px;
+    background: white;
+    border-bottom: 1px solid var(--line);
+  }
+  .course-home {
+    padding: 86px 18px 48px;
+  }
+  .intro {
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+  }
+  .intro figure {
+    padding: 14px;
+  }
+  .levels button {
+    padding: 6px;
+    font-size: 13px;
+  }
+  .lesson-sidebar,
+  .panel.panel-left {
+    top: 110px;
+    left: 10px;
+    width: calc(100% - 20px);
+    max-height: 36dvh;
+    padding: 12px;
+  }
+  .panel.panel-left {
+    padding: 0;
+  }
+  .app-shell .panel-collapse-fab,
+  .app-shell .learn-dock-pill {
+    top: 110px;
+  }
+  .panel.panel-right {
+    max-height: 36dvh;
+    bottom: 78px;
+  }
+  .lesson-sidebar .learn-dock-bar {
+    margin-bottom: 5px;
+  }
+  .app-shell .bottombar {
+    max-width: 96vw;
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+  .workspace-menu .segmented {
+    z-index: 10;
+  }
+}
+
+[data-page='challenges'] .lc-home-scroll {
+  background: var(--paper);
+  color: var(--text);
+}
+[data-page='challenges'] .lc-home-inner {
+  max-width: 1140px;
+}
+.lc-challenge-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(315px, 100%), 1fr));
+}
+.lc-challenge-header,
+.lc-ch-card {
+  animation: none;
+}
+.lc-ch-card,
+.lc-ch-card:hover {
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: none;
+  transform: none;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.lc-challenge-header h1,
+.lc-ch-card h3 {
+  color: var(--text);
+}
+.lc-challenge-header .lc-hero-sub,
+.lc-ch-card p,
+.lc-ch-card .lc-seed-pill,
+.lc-ch-card .lc-ch-stats {
+  color: var(--soft);
+  font-size: 14px;
+}
+.lc-ch-card .lc-seed-pill {
+  background: var(--paper);
+}
+.lc-ch-card .primary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lesson-sidebar .lesson-nav {
+  padding: 0;
+}
+.lesson-sidebar .lesson-main {
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 900px) {
+  .topbar .profile-chip-meta {
+    display: none;
+  }
+  .app-shell .topbar .topbar-actions {
+    gap: 4px;
+  }
+  .app-shell .topbar .topbar-actions .btn {
+    font-size: 12px;
+  }
+  .lesson-sidebar .learn-dock-grid {
+    margin-top: 6px;
+    padding-top: 8px;
+  }
+  .lesson-sidebar .lesson-main .learn-lesson-head {
+    order: -3;
+  }
+  .lesson-sidebar .lesson-main .assignment {
+    order: -2;
+    margin: 6px 0;
+    padding: 8px;
+  }
+  .lesson-sidebar .lesson-main .learn-actions-row {
+    order: -1;
+    margin: 4px 0;
+  }
+  .lesson-sidebar .learn-lesson-head .badge {
+    display: none;
+  }
+  .lesson-sidebar .lesson-title,
+  .mission-focus h3 {
+    font-size: 16px;
+  }
+  .panel-left .panel-body {
+    padding: 6px 12px;
+    gap: 5px;
+  }
+  .panel-left .panel-header,
+  .panel-left .panel-footer {
+    padding: 6px 12px;
+  }
+  .panel-left .card {
+    padding: 6px;
+  }
+  .panel-left .card .card-title {
+    display: none;
+  }
+  .panel-left .mission-select {
+    margin: 0;
+    padding: 5px;
+  }
+  .panel-left .stage-pills {
+    margin: 0;
+  }
+  .lesson-sidebar,
+  .panel.panel-left {
+    max-height: 39dvh;
+  }
+  .app-shell[data-page='campus'] .canvas-mount {
+    inset: 104px 0 70px;
+    height: auto;
+  }
+  .app-shell:has(.lesson-sidebar, .panel-left, .lc-challenge-panel) .canvas-mount {
+    top: calc(108px + 39dvh);
+  }
+  .app-shell:has(.panel-right) .canvas-mount {
+    bottom: calc(78px + 36dvh);
+  }
+  .app-shell:has(.panel-right):has(.lesson-sidebar, .panel-left, .lc-challenge-panel) .canvas-mount {
+    top: 104px;
+    bottom: 70px;
+  }
+  .app-shell .lc-challenge-panel {
+    max-height: 39dvh;
+    top: 108px;
+  }
+  .app-shell .toast {
+    bottom: 75px;
+  }
+  .app-shell .workspace-tools .playback-cluster {
+    gap: 3px;
+  }
+  .app-shell .workspace-tools .segmented button {
+    padding: 7px 6px;
+  }
+}
+@media (max-width: 480px) {
+  .workspace-tools .profile-chip {
+    padding: 4px;
+  }
+  .app-shell:not([data-page='campus']) .brand-title {
+    font-size: 11px;
+  }
+  .lab-window .netlab button {
+    min-height: 36px;
+  }
+}
+@media (min-width: 901px) {
+  .lesson-sidebar .lesson-nav {
+    padding: 0;
+  }
+  .lesson-sidebar .lesson-nav label {
+    margin: 6px 0;
+  }
+  .lesson-sidebar .lesson-nav select {
+    padding: 7px 6px;
+  }
+  .lesson-sidebar .learn-dock-grid {
+    margin-top: 6px;
+    padding-top: 10px;
+  }
+  .lesson-sidebar .learn-dock-bar {
+    margin-bottom: 9px;
+  }
+  .lesson-sidebar .lesson-main p {
+    margin: 6px 0;
+  }
+}
+.packet-detail {
+  scroll-margin-top: 72px;
+}
+@media (max-width: 380px) {
+  .app-shell .brand-icon-img {
+    display: none;
+  }
+  .app-shell .topbar .brand-title {
+    font-size: 10px;
+  }
+}

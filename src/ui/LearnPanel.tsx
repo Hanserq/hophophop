@@ -1,7 +1,6 @@
 import {
   ArrowRight,
   BookOpen,
-  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -18,11 +17,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { formatBps } from '../engine/ip.ts';
-import {
-  LEARN_CHAPTERS,
-  LearnCheckResult,
-  StartingLevel,
-} from '../engine/learnCourse.ts';
+import { LEARN_CHAPTERS, LearnCheckResult, StartingLevel } from '../engine/learnCourse.ts';
 import { Link } from '../engine/model.ts';
 
 const BW_STEPS = [1_000_000, 5_000_000, 10_000_000, 50_000_000, 100_000_000];
@@ -80,75 +75,34 @@ export function LearnPanel({
   const stepDone = doneSet.has(step.id);
 
   const totalSteps = LEARN_CHAPTERS.reduce((a, c) => a + c.steps.length, 0);
-  const totalDone = LEARN_CHAPTERS.reduce(
-    (a, c) => a + c.steps.filter((s) => doneSet.has(s.id)).length,
-    0,
-  );
-  const hasNext =
-    stepIdx < chapter.steps.length - 1 || chapterIdx < LEARN_CHAPTERS.length - 1;
+  const totalDone = LEARN_CHAPTERS.reduce((a, c) => a + c.steps.filter((s) => doneSet.has(s.id)).length, 0);
+  const hasNext = stepIdx < chapter.steps.length - 1 || chapterIdx < LEARN_CHAPTERS.length - 1;
 
   if (collapsed) {
     return (
-      <button
-        className="learn-dock-pill"
-        onClick={onToggleCollapse}
-        title="Expand chapter & lesson dock"
-      >
+      <button className="learn-dock-pill" onClick={onToggleCollapse} title="Expand chapter & lesson dock">
         <span className={`mission-dot ${stepDone ? 'pass' : ''}`} />
-        <strong>Ch.{chapter.number} · {step.stepLabel}</strong>
+        <strong>
+          Ch.{chapter.number} · {step.stepLabel}
+        </strong>
         <span>{step.title}</span>
-        <span className="learn-pill-count">({totalDone}/{totalSteps})</span>
+        <span className="learn-pill-count">
+          ({totalDone}/{totalSteps})
+        </span>
         <ChevronDown size={15} />
       </button>
     );
   }
 
   return (
-    <section className={`learn-dock ${hasRightPanel ? 'with-right' : ''}`} aria-label="Chapter and lesson dock">
-      {/* Slim Top Strip: Progress + All 10 Chapters + Lesson Pills + Collapse */}
+    <section
+      className={`lesson-sidebar ${hasRightPanel ? 'with-right' : ''}`}
+      aria-label="Chapter and lesson dock"
+    >
       <div className="learn-dock-bar">
-        <span className="learn-dock-badge">Learn ({totalDone}/{totalSteps})</span>
-
-        <div className="learn-ch-row" role="tablist" aria-label="Chapters">
-          {LEARN_CHAPTERS.map((ch, idx) => {
-            const allDone = ch.steps.every((s) => doneSet.has(s.id));
-            return (
-              <button
-                key={ch.id}
-                role="tab"
-                aria-selected={idx === chapterIdx}
-                className={`learn-ch-btn ${idx === chapterIdx ? 'active' : ''} ${allDone ? 'done' : ''}`}
-                onClick={() => {
-                  onSelectChapter(idx);
-                  setShowHint(false);
-                }}
-                title={`Ch. ${ch.number}: ${ch.title} (${ch.levelTag})`}
-              >
-                {allDone ? <Check size={12} /> : ch.number}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="toolbar-sep" style={{ height: '18px' }} />
-
-        <div className="learn-step-row" role="tablist" aria-label="Lessons in chapter">
-          {chapter.steps.map((s, idx) => (
-            <button
-              key={s.id}
-              role="tab"
-              aria-selected={idx === stepIdx}
-              className={`learn-step-btn ${idx === stepIdx ? 'active' : ''} ${doneSet.has(s.id) ? 'done' : ''}`}
-              onClick={() => {
-                onSelectStep(idx);
-                setShowHint(false);
-              }}
-            >
-              {doneSet.has(s.id) ? '✓ ' : ''}
-              {s.stepLabel}
-            </button>
-          ))}
-        </div>
+        <span className="learn-dock-badge">
+          Learn ({totalDone}/{totalSteps})
+        </span>
 
         <div className="learn-bar-spacer" />
 
@@ -160,25 +114,59 @@ export function LearnPanel({
         </button>
       </div>
 
-      {/* Two Side-by-Side Readable Boxes: Chapter (Left) + Lesson & Task (Right) */}
+      <details className="lesson-nav" open={!window.matchMedia('(max-width: 900px)').matches}>
+        <summary>Chapters &amp; assignments</summary>
+        <label>
+          Chapter
+          <select
+            aria-label="Chapter"
+            value={chapterIdx}
+            onChange={(e) => {
+              onSelectChapter(Number(e.target.value));
+              setShowHint(false);
+            }}
+          >
+            {LEARN_CHAPTERS.map((ch, i) => (
+              <option key={ch.id} value={i}>
+                {ch.steps.every((s) => doneSet.has(s.id)) ? '✓ ' : ''}
+                {ch.number}. {ch.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Assignment
+          <select
+            aria-label="Assignment"
+            value={stepIdx}
+            onChange={(e) => {
+              onSelectStep(Number(e.target.value));
+              setShowHint(false);
+            }}
+          >
+            {chapter.steps.map((st, i) => (
+              <option key={st.id} value={i}>
+                {doneSet.has(st.id) ? '✓ ' : ''}
+                {st.stepLabel} · {st.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <details>
+          <summary>About this chapter · {chapter.levelTag}</summary>
+          {chapter.whyHere}
+        </details>
+      </details>
       <div className="learn-dock-grid">
-        {/* Box 1: Chapter Overview */}
-        <div className="learn-box">
-          <div className="learn-box-eyebrow">
-            Chapter {chapter.number} · {chapter.levelTag}
-          </div>
-          <h3 className="learn-box-title">{chapter.title}</h3>
-          <p className="learn-box-text">{chapter.whyHere}</p>
-        </div>
-
-        {/* Box 2: Active Lesson + Task + Actions */}
-        <div className="learn-box learn-box-lesson">
+        <div className="lesson-main">
           <div className="learn-lesson-head">
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <span className="learn-box-eyebrow" style={{ margin: 0 }}>
                 Lesson {step.stepLabel}
               </span>
-              <h3 className="learn-box-title" style={{ margin: 0 }}>{step.title}</h3>
+              <h3 className="lesson-title" style={{ margin: 0 }}>
+                {step.title}
+              </h3>
             </div>
             {stepDone ? (
               <span className="badge badge-emerald">Passed</span>
@@ -189,11 +177,10 @@ export function LearnPanel({
             )}
           </div>
 
-          <p className="learn-box-text">
-            {step.concept} <span style={{ color: '#52525b', fontStyle: 'italic' }}>{step.analogy}</span>
-          </p>
+          <p className="concept">{step.concept}</p>
+          <p className="analogy">{step.analogy}</p>
 
-          <div className="learn-task-line">
+          <div className="assignment">
             <strong>Task:</strong> {step.task}
           </div>
 
@@ -287,14 +274,23 @@ export function LearnPanel({
 
             <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
               {onOpenLearnMore && (
-                <button className="btn btn-sm" onClick={onOpenLearnMore} title="Open deep theory, worked examples, diagrams & quiz">
+                <button
+                  className="btn btn-sm"
+                  onClick={onOpenLearnMore}
+                  title="Open deep theory, worked examples, diagrams & quiz"
+                >
                   <BookOpen size={13} /> Learn More
                 </button>
               )}
-              <button className="btn btn-icon btn-sm" onClick={() => setShowHint((h) => !h)} title="Toggle hint">
-                <Lightbulb size={15} color="#b45309" />
+              <button
+                className="btn btn-sm"
+                aria-expanded={showHint}
+                onClick={() => setShowHint((h) => !h)}
+                title="Toggle hint"
+              >
+                <Lightbulb size={15} color="#b45309" /> Hint
               </button>
-              <button className="btn btn-primary btn-sm" onClick={onCheck}>
+              <button className="btn primary" onClick={onCheck}>
                 Check Step
               </button>
               {stepDone && hasNext && (
@@ -305,10 +301,17 @@ export function LearnPanel({
             </div>
           </div>
 
-          {showHint && <div className="hint-box" style={{ padding: '6px 10px', fontSize: '12.5px' }}>{step.hint}</div>}
+          {showHint && (
+            <div className="hint-box" style={{ padding: '6px 10px', fontSize: '12.5px' }}>
+              {step.hint}
+            </div>
+          )}
 
           {lastCheck && (
-            <div className={`studio-feedback ${lastCheck.passed ? 'ok' : 'err'}`} style={{ marginTop: 0, padding: '6px 10px', fontSize: '12.5px' }}>
+            <div
+              className={`studio-feedback ${lastCheck.passed ? 'ok' : 'err'}`}
+              style={{ marginTop: 0, padding: '6px 10px', fontSize: '12.5px' }}
+            >
               <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                 {lastCheck.passed && <CheckCircle2 size={14} />}
                 {lastCheck.headline}:

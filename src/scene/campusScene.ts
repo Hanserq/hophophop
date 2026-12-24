@@ -2462,6 +2462,8 @@ export class CampusScene {
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
     this.camera.aspect = w / h;
+    // Keep the horizontal field of view wide enough for both endpoints on phones.
+    this.camera.zoom = Math.min(1, this.camera.aspect / 1.25);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
   }
