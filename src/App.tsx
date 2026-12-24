@@ -75,7 +75,8 @@ import { ChallengeActivePanel, ChallengeSandboxHub } from './ui/ChallengeSandbox
 import { CompletionSummary } from './ui/CompletionSummary.tsx';
 import { CurriculumModal } from './ui/CurriculumModal.tsx';
 import { HomeHub } from './ui/HomeHub.tsx';
-import { InspectorDrawer, InspectorTab } from './ui/InspectorDrawer.tsx';
+import { Lab } from './ui/Lab.tsx';
+import { InspectorDrawer, InspectorTab, PacketInspector } from './ui/InspectorDrawer.tsx';
 import { LearnMoreDrawer } from './ui/LearnMoreDrawer.tsx';
 import { LearnPanel } from './ui/LearnPanel.tsx';
 import { LevelGateModal } from './ui/LevelGateModal.tsx';
@@ -126,6 +127,13 @@ export function App() {
   viewModeRef.current = viewMode;
 
   const [toolMode, setToolMode] = useState<ToolMode>('select');
+  const [menuOpen,setMenuOpen] = useState(false);
+  const labDialog = useRef<HTMLDialogElement>(null);
+  const [labOpen,setLabOpen] = useState(false);
+  const openLab = () => {
+    labDialog.current?.showModal();
+    setLabOpen(true);
+  };
   const [paused, setPaused] = useState(false);
   const [speed, setSpeed] = useState<PlaybackSpeed>(1);
 
@@ -153,7 +161,7 @@ export function App() {
   const [showProfile, setShowProfile] = useState(false);
   const [showLearnMore, setShowLearnMore] = useState(false);
   const [showCompletion, setShowCompletion] = useState(false);
-  const [bannerMinimized, setBannerMinimized] = useState(false);
+  const [bannerMinimized, setBannerMinimized] = useState(true);
   const [progress, setProgress] = useState<PlayerProgress>(() => loadProgress());
   const [learnChapterIdx, setLearnChapterIdx] = useState(0);
   const [learnStepIdx, setLearnStepIdx] = useState(0);
@@ -402,8 +410,9 @@ export function App() {
   // Keyboard shortcuts
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
+      if (labDialog.current?.open) return;
       if (
-        (ev.target instanceof HTMLButtonElement && ev.code === "Space") ||
+        ((ev.target instanceof HTMLButtonElement || ev.target instanceof HTMLElement && ev.target.tagName === "SUMMARY") && ev.code === "Space") ||
         ev.target instanceof HTMLInputElement ||
         ev.target instanceof HTMLTextAreaElement ||
         ev.target instanceof HTMLSelectElement
@@ -428,6 +437,7 @@ export function App() {
       } else if (key === 'v' || ev.key === 'Escape') {
         setToolMode('select');
       } else if (key === 'a') {
+        setRightOpen(true);
         setViewMode((prev) => {
           const next = prev === 'simple' ? 'advanced' : 'simple';
           notify(next === 'simple' ? 'Switched to Simple View.' : 'Switched to Advanced View.');
@@ -475,6 +485,9 @@ export function App() {
       playbackRef.current!.setPaused(false);
       setPaused(false);
       setMode(targetMode);
+      setLeftOpen(true);
+      setRightOpen(false);
+      setBannerMinimized(true);
       if (opts?.missionId) setActiveMissionId(opts.missionId);
       setSelection(null);
       setSelectedTrace(null);
@@ -586,7 +599,8 @@ export function App() {
       setSelection(null);
       setSelectedTrace(null);
       setToolMode('select');
-      setRightOpen(st.ui.showRightPanel !== 'none');
+      setLeftOpen(true);
+      setRightOpen(st.ui.showRightPanel !== 'none' && !window.matchMedia('(max-width: 900px)').matches);
       setViewMode(st.ui.showRightPanel === 'advanced' ? 'advanced' : 'simple');
       setProgress((prev) => ({
         ...prev,
@@ -698,7 +712,9 @@ export function App() {
   };
 
   const handleReset = () => {
-    if (mode === 'learn') {
+    if (mode === 'challenge' && activeChallenge) {
+      handleLaunchChallenge(activeChallenge.id, activeChallenge.seed);
+    } else if (mode === 'learn') {
       loadLearnStep(learnChapterIdx, learnStepIdx);
     } else if (mode === 'mission') {
       loadTopology(
@@ -708,7 +724,7 @@ export function App() {
         { keepPassed: true, missionId: activeMissionId },
       );
     } else {
-      loadTopology(createSandboxTopology(), 'sandbox', 'Sandbox reset.');
+      loadTopology(createSandboxTopology(), 'sandbox', 'Sandbox reset.', {keepPassed:true});
     }
   };
 
@@ -1005,7 +1021,20 @@ export function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-page={page} data-mode={mode}>
+      {page === 'campus' && <dialog ref={labDialog} className="lab-window" aria-label="Network lab" onClose={()=>setLabOpen(false)}>
+        <header>
+          <button onClick={()=>labDialog.current?.close()}>← Back to network</button>
+          <h2>Network lab</h2>
+          <div>
+            <button onClick={handleTogglePause}>{paused?'Play':'Pause'}</button>
+            <button onClick={handleStep}>Step</button>
+          </div>
+        </header>
+        <Lab key={simRef.current!.labSession} sim={simRef.current!} snapshot={snapshot}
+          visible={labOpen} sync={syncSnapshot} challenge={mode==='challenge'?activeChallenge??undefined:undefined}
+          renderPacket={trace=><PacketInspector trace={trace} devName={id=>snapshot.topology.devices.find(d=>d.id===id)?.name??id??'—'}/>}/>
+      </dialog>}
       <div
         ref={mountRef}
         className="canvas-mount"
@@ -1022,7 +1051,9 @@ export function App() {
           </div>
         </div>
 
-        <div className="segmented" aria-label="Workspace page">
+        <nav className="workspace-menu" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setMenuOpen(false)}} onKeyDown={e=>{if(e.key==='Escape')setMenuOpen(false)}}>
+        <button className="menu-toggle" aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)}>Menu</button>
+        <div className="segmented" aria-label="Workspace page" onClick={e=>{if((e.target as Element).closest('button')) setMenuOpen(false)}}>
           <button
             className={page === 'home' ? 'active' : ''}
             onClick={() => {
@@ -1066,6 +1097,7 @@ export function App() {
           <button
             className={page === 'campus' && mode === 'sandbox' ? 'active' : ''}
             onClick={() => {
+              if(page==='campus' && mode==='sandbox') return;
               setPage('campus');
               setShowLearnMore(false);
               setProgress((prev) => ({
@@ -1092,18 +1124,22 @@ export function App() {
             Challenges
           </button>
         </div>
+        </nav>
+        {page==='campus' && (mode==='sandbox'||mode==='challenge'||mode==='mission'||learnUi?.showRightPanel==='advanced') &&
+          <button className="primary launch-lab" onClick={openLab}>Open Lab</button>}
+        <div className="workspace-tools">
 
         {page === 'campus' && (!learnUi || learnUi.showViewToggle) && (
           <div className="segmented" title="Switch between beginner-friendly Simple View and full Advanced View (Shortcut: A)">
             <button
               className={viewMode === 'simple' ? 'active' : ''}
-              onClick={() => setViewMode('simple')}
+              onClick={() => {setViewMode('simple');setRightOpen(true)}}
             >
               Simple
             </button>
             <button
               className={viewMode === 'advanced' ? 'active' : ''}
-              onClick={() => setViewMode('advanced')}
+              onClick={() => {setViewMode('advanced');setRightOpen(true)}}
             >
               Advanced
             </button>
@@ -1117,7 +1153,7 @@ export function App() {
             {paused ? 'Play' : 'Pause'}
           </button>
           <button className="btn btn-sm" onClick={handleStep} title="Step next event (S)">
-            <StepForward size={13} />
+            <StepForward size={13} /> Step
           </button>
           <div className="segmented">
             {([0.25, 1, 2] as PlaybackSpeed[]).map((s) => (
@@ -1139,9 +1175,9 @@ export function App() {
         <div className="topbar-actions">
           {page === 'campus' && (
             <>
-              <button className="btn btn-sm" onClick={handleLoadExample} title="Load solved example for the active mission">
+              {mode !== 'challenge' && <button className="btn btn-sm" onClick={mode==='learn'?()=>loadLearnStep(learnChapterIdx,learnStepIdx,true):handleLoadExample} title="Load solved example for the active mission">
                 <Sparkles size={13} color="#15803d" /> Example
-              </button>
+              </button>}
               <button className="btn btn-icon btn-sm" onClick={handleReset} title="Reset current mission">
                 <RotateCcw size={14} />
               </button>
@@ -1166,6 +1202,7 @@ export function App() {
               </span>
             </span>
           </button>
+        </div>
         </div>
       </header>
 
@@ -1259,8 +1296,8 @@ export function App() {
         />
       )}
 
-      {/* Top-Center Collapsible Mission Briefing Banner (Mission mode only — Learn uses its own wide top-left dock!) */}
-      {page === 'campus' && mode === 'mission' && (
+      {/* Compact briefing when the mission sidebar is collapsed */}
+      {page === 'campus' && mode === 'mission' && !leftOpen && (
         <MissionBanner
           mission={activeMission}
           stage={activeMission.stages[Math.min(currentStageIdx, activeMission.stages.length - 1)]}
@@ -1499,7 +1536,7 @@ export function App() {
           />
         ) : (
           <InspectorDrawer
-            sim={simRef.current!} sync={syncSnapshot} challenge={mode === "challenge" ? activeChallenge ?? undefined : undefined}
+            openLab={openLab}
             snapshot={snapshot}
             tab={inspectorTab}
             onTabChange={setInspectorTab}

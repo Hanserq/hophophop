@@ -105,12 +105,19 @@ All metrics explicitly label **Modeled Wire Bytes** vs **Payload Bytes** and are
 
 ## Hands-on network lab
 
-Open **Free Sandbox → Advanced → Lab** or start a campus **Challenge → Lab**.
+On Home choose **Explore this network** or **Free Sandbox**, then **Open Lab** in the toolbar. From **Challenge Sandbox**, start a campus challenge and choose **Open Lab**. On narrow screens use **Menu** to change modes. The Lab works in both Simple and Advanced view.
+
+### First capture in Free Sandbox
+
+1. Select Student PC A. Choose **Start capture**, select the suggested `ping 10.10.1.20` and press **Run**. PC B is already connected through a switch. Type `help` for commands.
+2. Choose **Stop capture**. Enter `protocol=icmp event=tx_start` in the filter. Select a row to inspect the frame and IP header. On a phone, details follow the event list.
+3. Choose **Back to network** or press Escape. The topology, playback state, terminal history and capture remain available when you reopen Lab on this network. Changing simulations resets this session. Offline file data is discarded on exit.
+4. In Learn, expand **Chapters & assignments** to move between lessons. Try the task, request a hint, then check the step. In Missions, use the campaign selector and stage buttons, expand the briefing for context and check your live network. Collapse the side panel to see more of the campus.
 The terminal changes the current simulation. It never runs a shell. Save a topology before experimenting if you want to keep it.
 
 ### Restore an outage
 
-1. From Home choose Challenges and start Multi-Subnet Outage & SLA. Open Lab, start capture, then choose Prepare path test and Run. Leave playback running for up to 2,500 virtual ms for an unanswered ARP request. Filter by `protocol=arp`. Inspect a request and compare its target with the Core Router's `show` output.
+1. From Home choose Challenges and start Multi-Subnet Outage & SLA. Choose **Open Lab**, start capture, then choose Prepare path test and Run. Leave playback running for up to 2,500 virtual ms for an unanswered ARP request. Filter by `protocol=arp`. Inspect a request and compare its target with the Core Router's `show` output.
 2. Select Ops Console. Run `show` and `set gateway eth0 10.10.1.1`. Retry `ping 10.20.1.10`. Look for `event=link_down`. On Core Router run `status` and `link c-l2 up`.
 3. From Ops Console run `traceroute 10.20.1.10`. Filter by `protocol=icmp event=tx_start`. Select each outgoing observation. Compare the TTL, end-to-end IPs, hop MACs and wire versus payload bytes. Traceroute reports recent observations of one echo request, including L2 arrivals. It does not implement a TTL sweep, ICMP Time Exceeded or per-router RTT.
 4. Start load. Compare `link=c-l2` queue delays and drops with Metrics. Stop load. Select the Core–App cable in Inspect, increase capacity to 10 Mbps and try a 12-packet queue. Repeat the load test. **Grade Solution** measures behavior in a separate simulation. Captures and terminal history are independent of grading and XP.

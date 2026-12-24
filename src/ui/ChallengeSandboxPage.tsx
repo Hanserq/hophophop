@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   Clock,
   Dices,
-  Flame,
   Lightbulb,
   Play,
   RotateCcw,
@@ -19,16 +18,6 @@ import {
   ChallengeGradeResult,
   ChallengeInstance,
 } from '../engine/challengeSandbox.ts';
-
-function DifficultyStars({ level }: { level: 3 | 4 | 5 }) {
-  return (
-    <span className="lc-diff-stars" aria-label={`Difficulty ${level} out of 5`}>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <Flame key={n} size={12} className={n <= level ? 'lit' : 'dim'} />
-      ))}
-    </span>
-  );
-}
 
 export function ChallengeSandboxHub({
   history,
@@ -60,13 +49,9 @@ export function ChallengeSandboxHub({
             <ArrowLeft size={14} /> Hub
           </button>
           <div>
-            <div className="lc-eyebrow" style={{ color: '#dc2626' }}>
-              <Flame size={13} />
-              <span>CHALLENGE SANDBOX · MASTERY MODE</span>
-            </div>
-            <h1>Hard, seeded, multi-constraint scenarios.</h1>
+            <h1>Challenge Sandbox</h1>
             <p className="lc-hero-sub">
-              Every seed is validated solvable before launch. Grading checks live simulator behavior — alternate valid solutions pass.
+              Start a network challenge, then choose Open Lab to trace the fault. Grade your repair against the scenario objectives.
             </p>
           </div>
         </div>
@@ -78,7 +63,7 @@ export function ChallengeSandboxHub({
             return (
               <article key={c.id} className={`lc-ch-card ${rec?.solved ? 'solved' : ''}`}>
                 <div className="lc-ch-card-top">
-                  <DifficultyStars level={c.difficulty} />
+                  <span>Difficulty {c.difficulty} / 5</span>
                   {rec?.solved ? (
                     <span className="badge badge-emerald">
                       <CheckCircle2 size={11} style={{ verticalAlign: '-1px', marginRight: '3px' }} />
@@ -111,7 +96,7 @@ export function ChallengeSandboxHub({
                 )}
 
                 <button
-                  className="lc-btn-primary"
+                  className="primary"
                   style={{ width: '100%', justifyContent: 'center', marginTop: 'auto' }}
                   onClick={() => onLaunchChallenge(c.id, seed)}
                 >
@@ -164,7 +149,7 @@ export function ChallengeActivePanel({
       </div>
 
       <p className="lc-cp-brief">{challenge.brief}</p>
-      {challenge.kind === "campus" && <p>Open Advanced → Lab for a guided capture and device terminal.</p>}
+      {challenge.kind === "campus" && <p>Choose Open Lab to capture traffic and test repairs from a device terminal.</p>}
 
       <div className="lc-cp-obj">
         <div className="lc-mini-head">Constraints</div>
