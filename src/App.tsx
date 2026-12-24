@@ -403,6 +403,7 @@ export function App() {
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
       if (
+        (ev.target instanceof HTMLButtonElement && ev.code === "Space") ||
         ev.target instanceof HTMLInputElement ||
         ev.target instanceof HTMLTextAreaElement ||
         ev.target instanceof HTMLSelectElement
@@ -1498,6 +1499,7 @@ export function App() {
           />
         ) : (
           <InspectorDrawer
+            sim={simRef.current!} sync={syncSnapshot} challenge={mode === "challenge" ? activeChallenge ?? undefined : undefined}
             snapshot={snapshot}
             tab={inspectorTab}
             onTabChange={setInspectorTab}

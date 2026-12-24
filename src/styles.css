@@ -4523,3 +4523,25 @@ select:focus-visible {
     animation: none !important;
   }
 }
+
+.panel-right .panel-header .tabs button { padding-inline: 3px; font-size: 11px; }
+.netlab { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; font-size:12px; overflow-wrap:anywhere; }
+.netlab form { display:flex; gap:4px; }
+.netlab input,.netlab select,.netlab button { min-width:0; max-width:100%; padding:6px; border:1px solid #afc5d9; border-radius:6px; background:white; color:#18344d; font:inherit; }
+.netlab input,.netlab select { width:100%; }
+.netlab button,.netlab summary { cursor:pointer; }
+.netlab button:hover,.netlab button[aria-pressed=true] { background:#d4eeff; }
+.netlab button:disabled { opacity:.5; }
+.netlab :focus-visible { outline:2px solid #0878bd; outline-offset:-2px; }
+.lab-list { max-height:22vh; overflow:auto; }
+.lab-list button { display:block; width:100%; text-align:left; font:11px/1.5 monospace; }
+.lab-list pre { white-space:pre-wrap; margin:4px 0; padding:8px; background:#142739; color:#bbf7e5; border-radius:6px; font-size:11px; }
+
+@media (max-width: 900px) {
+  .panel.panel-right { top:auto; bottom:84px; max-height:42vh; }
+  .app-shell:has(.panel-right) .lc-challenge-panel {
+    max-height:calc(58vh - 204px);
+    min-height:70px;
+  }
+  .lc-challenge-panel > * { flex-shrink:0; }
+}
