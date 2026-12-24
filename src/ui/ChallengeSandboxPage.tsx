@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom';
+import { ToolbarPicker } from './ToolbarPicker.tsx';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -20,10 +22,12 @@ import {
 } from '../engine/challengeSandbox.ts';
 
 export function ChallengeSandboxHub({
+  toolbar,
   history,
   onLaunchChallenge,
   onBackHome,
 }: {
+  toolbar: HTMLDivElement | null;
   history: Record<string, ChallengeRecord>;
   onLaunchChallenge: (id: ChallengeArchetypeId, seed: number) => void;
   onBackHome: () => void;
@@ -43,6 +47,15 @@ export function ChallengeSandboxHub({
 
   return (
     <div className="lc-home-scroll">
+      {toolbar && createPortal(
+        <ToolbarPicker name="Start challenge" caption="Start challenge" value=""
+          onSelect={(id) => onLaunchChallenge(id as ChallengeArchetypeId, seeds[id])}>
+          <option value="" disabled>Choose a challenge</option>
+          {CHALLENGE_ARCHETYPES.map((c, i) => (
+            <option key={c.id} value={c.id}>{history[c.id]?.solved ? '✓ ' : ''}{i + 1}. {c.title} · Seed {seeds[c.id]}</option>
+          ))}
+        </ToolbarPicker>, toolbar
+      )}
       <div className="lc-home-inner">
         <div className="lc-challenge-header">
           <button className="btn btn-sm" onClick={onBackHome}>

@@ -33,8 +33,6 @@ export function LearnPanel({
   collapsed,
   hasRightPanel,
   onToggleCollapse,
-  onSelectChapter,
-  onSelectStep,
   onChangeLevel,
   onSendAction,
   onToggleStream,
@@ -55,8 +53,6 @@ export function LearnPanel({
   collapsed: boolean;
   hasRightPanel?: boolean;
   onToggleCollapse: () => void;
-  onSelectChapter: (idx: number) => void;
-  onSelectStep: (idx: number) => void;
   onChangeLevel: () => void;
   onSendAction: (kind: 'send' | 'ping' | 'https' | 'dhcp' | 'dns' | 'ssh') => void;
   onToggleStream: () => void;
@@ -114,48 +110,9 @@ export function LearnPanel({
         </button>
       </div>
 
-      <details className="lesson-nav" open={!window.matchMedia('(max-width: 900px)').matches}>
-        <summary>Chapters &amp; assignments</summary>
-        <label>
-          Chapter
-          <select
-            aria-label="Chapter"
-            value={chapterIdx}
-            onChange={(e) => {
-              onSelectChapter(Number(e.target.value));
-              setShowHint(false);
-            }}
-          >
-            {LEARN_CHAPTERS.map((ch, i) => (
-              <option key={ch.id} value={i}>
-                {ch.steps.every((s) => doneSet.has(s.id)) ? '✓ ' : ''}
-                {ch.number}. {ch.title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Assignment
-          <select
-            aria-label="Assignment"
-            value={stepIdx}
-            onChange={(e) => {
-              onSelectStep(Number(e.target.value));
-              setShowHint(false);
-            }}
-          >
-            {chapter.steps.map((st, i) => (
-              <option key={st.id} value={i}>
-                {doneSet.has(st.id) ? '✓ ' : ''}
-                {st.stepLabel} · {st.title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <details>
-          <summary>About this chapter · {chapter.levelTag}</summary>
-          {chapter.whyHere}
-        </details>
+      <details className="lesson-nav">
+        <summary>About this chapter · {chapter.levelTag}</summary>
+        {chapter.whyHere}
       </details>
       <div className="learn-dock-grid">
         <div className="lesson-main">
