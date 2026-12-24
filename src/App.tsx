@@ -1418,6 +1418,7 @@ export function App() {
       {page === 'arq' && (
         <>
           <ArqStudioPage
+            preset={mode === 'challenge' ? activeChallenge?.arqParams : undefined}
             toolbar={toolbarSlot}
             completedStages={{
               'day-1': progress.awardedKeys.includes('arq-day-1'),
@@ -1427,24 +1428,25 @@ export function App() {
             }}
             onCompleteStage={(stageId, xp, title) => awardXp(`arq-${stageId}`, xp, title)}
             onBackToCampus={() => setPage('campus')}
-          />
-          {mode === 'challenge' && activeChallenge && activeChallenge.kind === 'arq' && (
-            <ChallengeActivePanel
-              challenge={activeChallenge}
-              lastGrade={challengeGrade}
-              hintsRevealed={challengeHints}
-              arqChoiceId={challengeArqChoice}
-              onPickArqChoice={setChallengeArqChoice}
-              onRevealHint={() => setChallengeHints((h) => Math.min(activeChallenge.hints.length, h + 1))}
-              onCheck={handleCheckChallenge}
-              onReset={() => handleLaunchChallenge(activeChallenge.id, activeChallenge.seed)}
-              onExit={() => {
-                setActiveChallenge(null);
-                setMode('learn');
-                setPage('challenges');
-              }}
-            />
-          )}
+          >
+            {mode === 'challenge' && activeChallenge && activeChallenge.kind === 'arq' && (
+              <ChallengeActivePanel
+                challenge={activeChallenge}
+                lastGrade={challengeGrade}
+                hintsRevealed={challengeHints}
+                arqChoiceId={challengeArqChoice}
+                onPickArqChoice={setChallengeArqChoice}
+                onRevealHint={() => setChallengeHints((h) => Math.min(activeChallenge.hints.length, h + 1))}
+                onCheck={handleCheckChallenge}
+                onReset={() => handleLaunchChallenge(activeChallenge.id, activeChallenge.seed)}
+                onExit={() => {
+                  setActiveChallenge(null);
+                  setMode('learn');
+                  setPage('challenges');
+                }}
+              />
+            )}
+          </ArqStudioPage>
         </>
       )}
 
