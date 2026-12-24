@@ -1,3 +1,4 @@
+import { Capture } from './lab.ts';
 import { DeterministicEventQueue } from './eventQueue.ts';
 import {
   BROADCAST_MAC,
@@ -275,6 +276,8 @@ export class NetworkSimulator {
   private activeTransits = new Map<string, ActiveTransit>();
   private flows = new Map<string, FlowConfig>();
   private probes = new Map<string, ProbeResult>();
+  capture = new Capture();
+  labSession = 0;
   private trace: TraceEvent[] = [];
   private maxTraceHistory = 1200;
 
@@ -331,6 +334,8 @@ export class NetworkSimulator {
     this.flows.clear();
     this.probes.clear();
     this.trace = [];
+    this.capture = new Capture();
+    this.labSession++;
     this.deliveredSamples = [];
     this.cumulativeWireBytesDelivered = 0;
     this.cumulativePayloadBytesDelivered = 0;
@@ -3312,6 +3317,7 @@ export class NetworkSimulator {
       isEndpointView: params.isEndpointView,
     };
     this.trace.push(ev);
+    this.capture.observe(ev);
     if (this.trace.length > this.maxTraceHistory) {
       this.trace.splice(0, this.trace.length - this.maxTraceHistory);
     }

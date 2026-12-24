@@ -164,6 +164,7 @@ export function ChallengeActivePanel({
       </div>
 
       <p className="lc-cp-brief">{challenge.brief}</p>
+      {challenge.kind === "campus" && <p>Open Advanced → Lab for a guided capture and device terminal.</p>}
 
       <div className="lc-cp-obj">
         <div className="lc-mini-head">Constraints</div>

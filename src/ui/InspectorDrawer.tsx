@@ -28,9 +28,12 @@ import {
   WIRE_CONSTANTS,
 } from '../engine/model.ts';
 import { SelectionState } from '../scene/campusScene.ts';
+import { Lab } from './Lab.tsx';
+import type { NetworkSimulator } from '../engine/simulator.ts';
+import type { ChallengeInstance } from '../engine/challengeSandbox.ts';
 import { LayerStackPanel } from './LayerStackPanel.tsx';
 
-export type InspectorTab = 'inspect' | 'trace' | 'metrics';
+export type InspectorTab = 'inspect' | 'trace' | 'metrics' | 'lab';
 
 const BANDWIDTH_PRESETS = [
   { label: '1 Mbps', bps: 1_000_000 },
@@ -41,6 +44,7 @@ const BANDWIDTH_PRESETS = [
 ];
 
 export function InspectorDrawer({
+  sim, challenge, sync,
   snapshot,
   tab,
   onTabChange,
@@ -68,6 +72,7 @@ export function InspectorDrawer({
   onCollapse,
 }: {
   snapshot: EngineSnapshot;
+  sim: NetworkSimulator; challenge?: ChallengeInstance; sync: () => void;
   tab: InspectorTab;
   onTabChange: (t: InspectorTab) => void;
   selection: SelectionState | null;
@@ -132,7 +137,7 @@ export function InspectorDrawer({
   return (
     <aside className="panel panel-right">
       <div className="panel-header">
-        <div className="tabs" style={{ flex: 1, marginRight: '8px' }}>
+        <div className="tabs" style={{ gridTemplateColumns: 'repeat(4, auto)', flex: 1, marginRight: '8px' }}>
           <button className={tab === 'inspect' ? 'active' : ''} onClick={() => onTabChange('inspect')}>
             Inspect
           </button>
@@ -142,6 +147,7 @@ export function InspectorDrawer({
           <button className={tab === 'metrics' ? 'active' : ''} onClick={() => onTabChange('metrics')}>
             Metrics
           </button>
+          <button className={tab === 'lab' ? 'active' : ''} onClick={() => onTabChange('lab')}>Lab</button>
         </div>
         <button className="btn btn-icon btn-sm" onClick={onCollapse} title="Collapse inspector">
           <ChevronRight size={14} />
@@ -149,6 +155,7 @@ export function InspectorDrawer({
       </div>
 
       <div className="panel-body">
+        <div hidden={tab !== 'lab'}><Lab key={sim.labSession} sim={sim} snapshot={snapshot} challenge={challenge} sync={sync} visible={tab === 'lab'} renderPacket={trace => <PacketInspector trace={trace} devName={devName} />} /></div>
         {tab === 'inspect' && (
           <>
             {selectedTrace && (selection?.kind === 'packet' || (!selectedDevice && !selectedLink)) && (

@@ -4,7 +4,7 @@ A playable 3D computer networking learning platform powered by a decoupled, dete
 
 Students build and modify a virtual campus network — placing PCs, hubs, switches, routers, and servers, wiring cables between ports, configuring IPv4 subnets and link capacities, generating traffic, and inspecting hop-by-hop behavior. Mission grading checks **live simulator behavior**, so alternate valid topologies pass.
 
-> **Scope & Safety:** Fully synthetic virtual environment. Zero real-network scanning, zero external traffic, zero accounts or paid APIs.
+> **Scope & Safety:** Synthetic simulation plus optional local capture-file analysis. Zero real-network scanning, zero external traffic, zero accounts or paid APIs.
 
 ---
 
@@ -102,3 +102,31 @@ All metrics explicitly label **Modeled Wire Bytes** vs **Payload Bytes** and are
   - TCP reliability/congestion control (cwnd, retransmissions) is not yet modeled; competing load uses constant-rate UDP.
   - Hubs do not model half-duplex CSMA/CD collisions; redundant L2 loops trigger a 16-hop loop guard instead of Spanning Tree (STP).
   - IPv6, DHCP, NAT, DNS, VLANs, Wi-Fi RSSI/roaming, dynamic routing protocols, and multi-player classroom sync are documented on the roadmap as **Planned**.
+
+## Hands-on network lab
+
+Open **Free Sandbox → Advanced → Lab** or start a campus **Challenge → Lab**.
+The terminal changes the current simulation. It never runs a shell. Save a topology before experimenting if you want to keep it.
+
+### Restore an outage
+
+1. From Home choose Challenges and start Multi-Subnet Outage & SLA. Open Lab, start capture, then choose Prepare path test and Run. Leave playback running for up to 2,500 virtual ms for an unanswered ARP request. Filter by `protocol=arp`. Inspect a request and compare its target with the Core Router's `show` output.
+2. Select Ops Console. Run `show` and `set gateway eth0 10.10.1.1`. Retry `ping 10.20.1.10`. Look for `event=link_down`. On Core Router run `status` and `link c-l2 up`.
+3. From Ops Console run `traceroute 10.20.1.10`. Filter by `protocol=icmp event=tx_start`. Select each outgoing observation. Compare the TTL, end-to-end IPs, hop MACs and wire versus payload bytes. Traceroute reports recent observations of one echo request, including L2 arrivals. It does not implement a TTL sweep, ICMP Time Exceeded or per-router RTT.
+4. Start load. Compare `link=c-l2` queue delays and drops with Metrics. Stop load. Select the Core–App cable in Inspect, increase capacity to 10 Mbps and try a 12-packet queue. Repeat the load test. **Grade Solution** measures behavior in a separate simulation. Captures and terminal history are independent of grading and XP.
+
+### More fault isolation
+
+* **Loop Storm & Hub Leak Audit** — inspect `event=forward_flood`, break the redundant loop and send two pings with Prepare path test. Look for ICMP at Auditor C. Replace the hub with a switch, reconnect devices, check `mac` and repeat. Grade for delivery and bystander isolation.
+* **Service Resolution & ACL Defense** — check guest cabling with `status`. Connect it, request DHCP through Inspect and capture DHCP and DNS separately. Fix the missing A record and configure the firewall for the challenge's permitted service. Grade both allow and deny paths.
+* **Campus Wireless & Static Route SLA** — inspect wireless reach, compare `route` on each router and check `event=no_route`. Configure forward and return routes in Inspect. Repeat the path and load tests before grading.
+
+### Tool behavior
+
+* Start records future synthetic events. One packet can produce many events. Stop freezes the buffer while playback continues. Clear affects only capture. The newest 1,000 events remain, newest first. A selected event stays pinned until cleared or filtered. Resetting the topology resets recording. Pause and step use the existing playback toolbar. Issuing a command while paused can generate initial events at the current virtual time. Scheduled work waits for step or resume.
+* Space-separated filters are ANDed, case-insensitive. Bare words match substrings. Exact fields are `protocol`, `addr`, `src`, `dst`, `device`, `event`, `link`, `packet`, `probe`. Addresses include IP, MAC and directional device IDs when present. Event includes drop reasons. Use the engine's IDs, e.g. `device=rtr-core link=c-l2`.
+* Type `help` for syntax. Use `show`, `ipconfig`, `ifconfig`, `arp`, `mac`, `route`, `status`. Echo probes use configured endpoints. Gateway edits require a host interface and an on-subnet address or `none`. Link changes require a locally attached link. Terminal retains 12 commands while mounted. Path observations age out of the simulator's 1,200-event trace independently of capture.
+* **Offline file** reads a learner-selected Ethernet PCAP 2.4 or single-section PCAPNG 1 with Enhanced Packet Blocks (4 MiB, 2,000 frames). Search MAC, EtherType and available IPv4 headers. PCAP shows epoch seconds and PCAPNG shows raw interface ticks. Lengths are recorded captured/original lengths. No upload, persistence, live sniffing, replay or payload display. Leaving the file view discards results. Stop synthetic recording separately if desired.
+* This is a teaching simulator with modeled TLS and TCP. Future work includes VLAN tags and access/trunk forwarding, NAT mappings, IPv6 neighbor discovery and TCP congestion windows with loss recovery. Each needs forwarding and timing tests before inclusion.
+
+Run `npm ci`, `npm test`, `npm run typecheck` and `npm run build`. For the optional browser smoke test, install Python Playwright and its Chromium browser, run `npm run dev`, then run `python tests/lab-browser.py` in a second terminal. Set CHROMIUM_PATH to use a local Chromium executable.
