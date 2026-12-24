@@ -259,7 +259,7 @@ export function simulateArqProtocol(params: {
       }
       if (shouldCorruptFrame(i)) {
         corruptedFrames += 1;
-        push('CORRUPT_CRC', `${c.seqLabel} arrived garbled (no error check in Simplest — bad text enters message!).`, {
+        push('CORRUPT_CRC', `${c.seqLabel} was corrupted. Simplest cannot recover it. Only intact chunks count toward verified delivery.`, {
           frameIndex: i,
           seqLabel: c.seqLabel,
           text: c.text,
@@ -330,7 +330,7 @@ export function simulateArqProtocol(params: {
         seqLabel: `ACK ${i + 1}`,
       });
     }
-    if (acceptedOrder.length === total) {
+    if (acceptedOrder.length === total && !droppedAcks) {
       push('COMPLETE', `All ${total} frames delivered in order with flow control (1 frame in flight at a time).`);
     }
   } else if (protocol === 'stop-and-wait-arq') {
@@ -523,6 +523,22 @@ export function simulateArqProtocol(params: {
   } else {
     // Selective Repeat ARQ
     const recvBuffer = new Set<number>();
+    // A buffered frame is acknowledged on arrival, not again on release.
+    const acknowledge = (i: number) => {
+      const ack = { frameIndex: i, seqLabel: `ACK ${i}` };
+      const data = { frameIndex: i, seqLabel: `F${i}` };
+      if (shouldDropAck(i)) {
+        droppedAcks++;
+        push('ACK_DROP', `Individual ACK ${i} was lost.`, ack);
+        push('TIMEOUT', `The timer for F${i} expired.`, data);
+        totalTransmissions++;
+        retransmissions++;
+        push('RETRANSMIT', `Resending only F${i}.`, data);
+        duplicatesDiscarded++;
+        push('DUPLICATE_DISCARD', `Gungun already has F${i} and discards the duplicate.`, data);
+      }
+      push('ACK_RECV', `Rakhib received the individual ACK for F${i}.`, ack);
+    };
     let base = 0;
     while (base < total) {
       const startBase = base;
@@ -571,31 +587,14 @@ export function simulateArqProtocol(params: {
         }
         if (i === base && missing.length === 0) {
           acceptFrame(i);
-          push('DELIVER', `Gungun accepted in-order ${c.seqLabel} ("${c.text}") and ACKed ${c.seqLabel}.`, {
+          push('DELIVER', `Gungun accepted in-order ${c.seqLabel} ("${c.text}") and sends its ACK.`, {
             frameIndex: i,
             seqLabel: c.seqLabel,
             text: c.text,
             senderWindow: [base, winEnd],
             receiverBuffered: [...recvBuffer].sort((a, b) => a - b),
           });
-          if (shouldDropAck(i)) {
-            droppedAcks += 1;
-            push('ACK_DROP', `Individual ACK ${i} dropped — Rakhib resends ONLY ${c.seqLabel} once more.`, {
-              frameIndex: i,
-              seqLabel: `ACK ${i}`,
-            });
-            totalTransmissions += 1;
-            retransmissions += 1;
-            duplicatesDiscarded += 1;
-            push('RETRANSMIT', `Timeout resend of ONLY ${c.seqLabel}.`, {
-              frameIndex: i,
-              seqLabel: c.seqLabel,
-            });
-            push('DUPLICATE_DISCARD', `Gungun already accepted ${c.seqLabel}, drops duplicate, re-sends ACK ${i}.`, {
-              frameIndex: i,
-              seqLabel: c.seqLabel,
-            });
-          }
+          acknowledge(i);
           // Drain contiguous buffer!
           let scan = base + 1;
           while (recvBuffer.has(scan)) {
@@ -619,6 +618,7 @@ export function simulateArqProtocol(params: {
             senderWindow: [base, winEnd],
             receiverBuffered: [...recvBuffer].sort((a, b) => a - b),
           });
+          acknowledge(i);
         }
       }
 
@@ -640,27 +640,13 @@ export function simulateArqProtocol(params: {
           receiverBuffered: [...recvBuffer].sort((a, b) => a - b),
         });
         acceptFrame(m);
-        push('DELIVER', `Gungun received ${c.seqLabel} ("${c.text}") and drained buffered neighbors!`, {
+        push('DELIVER', `Gungun received ${c.seqLabel} ("${c.text}") and can now release contiguous buffered frames.`, {
           frameIndex: m,
           seqLabel: c.seqLabel,
           text: c.text,
           receiverBuffered: [...recvBuffer].sort((a, b) => a - b),
         });
-        if (shouldDropAck(m)) {
-          droppedAcks += 1;
-          push('ACK_DROP', `Individual ACK ${m} dropped — Rakhib resends ONLY ${c.seqLabel} once more.`, {
-            frameIndex: m,
-            seqLabel: `ACK ${m}`,
-          });
-          totalTransmissions += 1;
-          retransmissions += 1;
-          duplicatesDiscarded += 1;
-          push('RETRANSMIT', `Timeout resend of ONLY ${c.seqLabel}.`, { frameIndex: m, seqLabel: c.seqLabel });
-          push('DUPLICATE_DISCARD', `Gungun already accepted ${c.seqLabel}, drops duplicate, re-sends ACK ${m}.`, {
-            frameIndex: m,
-            seqLabel: c.seqLabel,
-          });
-        }
+        acknowledge(m);
         // Flush any contiguous buffered frames
         let scan = base;
         while (accepted.has(scan) || recvBuffer.has(scan)) {
@@ -685,6 +671,10 @@ export function simulateArqProtocol(params: {
           if (recvBuffer.has(scan)) {
             recvBuffer.delete(scan);
             acceptFrame(scan);
+            push('DELIVER', `Released buffered F${scan} in order.`, {
+              frameIndex: scan, seqLabel: chunks[scan].seqLabel, text: chunks[scan].text,
+              receiverBuffered: [...recvBuffer],
+            });
           }
           scan += 1;
         }
@@ -700,7 +690,7 @@ export function simulateArqProtocol(params: {
 
   const deliveredMessage = chunks
     .map((c) => (accepted.has(c.index) ? c.text : '[___]'))
-    .join(' ');
+    .join(chunks.map(c => c.text).join('') === (message.trim() || 'Meet at Quad 7pm!') ? '' : ' ');
   const efficiencyPct =
     totalTransmissions > 0 ? Math.round((acceptedOrder.length / totalTransmissions) * 100) : 0;
 

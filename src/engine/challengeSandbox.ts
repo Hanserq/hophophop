@@ -522,7 +522,7 @@ export function generateChallenge(id: ChallengeArchetypeId, seed = 42): Challeng
           { id: `save-${saved}`, label: `${saved} frame(s) saved (GBN ${gbn.totalTransmissions} → SR ${sr.totalTransmissions})` },
           { id: 'save-0', label: `0 frames saved (identical transmissions)` },
           { id: `save-${saved + 2}`, label: `${saved + 2} frame(s) saved` },
-          { id: `save-${Math.max(1, saved - 1)}`, label: `${Math.max(1, saved - 1)} frame(s) saved` },
+          { id: `save-${saved + 1}`, label: `${saved + 1} frame(s) saved` },
         ].filter((v, idx, arr) => arr.findIndex((x) => x.id === v.id) === idx),
       },
       createStartTopology: () => emptyTopo,
