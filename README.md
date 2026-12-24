@@ -105,14 +105,14 @@ All metrics explicitly label **Modeled Wire Bytes** vs **Payload Bytes** and are
 
 ## Hands-on network lab
 
-On Home choose **Explore this network** or **Free Sandbox**, then **Open Lab** in the toolbar. From **Challenge Sandbox**, start a campus challenge and choose **Open Lab**. On narrow screens use **Menu** to change modes. The Lab works in both Simple and Advanced view.
+On Home choose **Explore this network** or **Free Sandbox**, then **Open Lab** in the toolbar. From **Challenge Sandbox**, start a campus challenge and choose **Open Lab**. Use **Sandbox** in the main navigation for Free Sandbox, Challenges or ARQ Studio. On smaller screens, **Tools** contains the view, playback and file controls available for the current lesson or mode. The Lab works in both Simple and Advanced view.
 
 ### First capture in Free Sandbox
 
 1. Select Student PC A. Choose **Start capture**, select the suggested `ping 10.10.1.20` and press **Run**. PC B is already connected through a switch. Type `help` for commands.
 2. Choose **Stop capture**. Enter `protocol=icmp event=tx_start` in the filter. Select a row to inspect the frame and IP header. On a phone, details follow the event list.
 3. Choose **Back to network** or press Escape. The topology, playback state, terminal history and capture remain available when you reopen Lab on this network. Changing simulations resets this session. Offline file data is discarded on exit.
-4. In Learn, expand **Chapters & assignments** to move between lessons. Try the task, request a hint, then check the step. In Missions, use the campaign selector and stage buttons, expand the briefing for context and check your live network. Collapse the side panel to see more of the campus.
+4. In Learn, use **Chapter** and **Lesson** beside **Example** to move between lessons. Try the task, request a hint, then check the step. In Missions, use the **Mission** and **Stage** dropdowns, expand the briefing for context and check your live network. Collapse the side panel to see more of the campus.
 The terminal changes the current simulation. It never runs a shell. Save a topology before experimenting if you want to keep it.
 
 ### Restore an outage

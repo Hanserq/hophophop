@@ -1,7 +1,8 @@
+import { createPortal } from 'react-dom';
+import { ToolbarPicker } from './ToolbarPicker.tsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
-  Check,
   MousePointer2,
   Pause,
   PenLine,
@@ -131,10 +132,12 @@ const BOB_X = 568;
 const TOP_PAD = 64;
 
 export function ArqStudioPage({
+  toolbar,
   completedStages,
   onCompleteStage,
   onBackToCampus,
 }: {
+  toolbar: HTMLDivElement | null;
   completedStages: Record<string, boolean>;
   onCompleteStage: (stageId: string, xp: number, title: string) => void;
   onBackToCampus: () => void;
@@ -509,59 +512,35 @@ export function ArqStudioPage({
           <span className="arq-progress-tag">{doneCount}/4 days done</span>
         </div>
 
-        <div className="segmented" style={{ width: '100%' }}>
-          <button
-            style={{ flex: 1 }}
-            className={mode === 'stages' ? 'active' : ''}
-            onClick={() => selectStage(stageIdx)}
-          >
-            4-Day Guide
-          </button>
-          <button
-            style={{ flex: 1 }}
-            className={mode === 'sandbox' ? 'active' : ''}
-            onClick={() => {
-              setMode('sandbox');
-              setStageFeedback(null);
-            }}
-          >
-            Free Sandbox
-          </button>
-        </div>
-
-        {mode === 'stages' ? (
-          <div className="arq-day-list">
-            {DAY_STAGES.map((s, idx) => {
-              const done = Boolean(completedStages[s.id]);
-              return (
-                <button
-                  key={s.id}
-                  className={`arq-day-item ${idx === stageIdx ? 'active' : ''}`}
-                  onClick={() => selectStage(idx)}
-                >
-                  <div className="arq-day-meta">
-                    <span>{s.day}</span>
-                    {done ? (
-                      <span className="arq-done-check"><Check size={12} /> Done</span>
-                    ) : (
-                      <span>+{s.xpReward} XP</span>
-                    )}
-                  </div>
-                  <div className="arq-day-title">{s.title}</div>
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="arq-sandbox-controls">
-            <div className="field-row">
-              <label>Protocol</label>
-              <select value={protocol} onChange={(e) => setProtocol(e.target.value as ArqProtocol)}>
-                {ARQ_PROTOCOLS.map((p) => (
-                  <option key={p.id} value={p.id}>{p.name}</option>
+        {toolbar && createPortal(
+          <>
+            <ToolbarPicker name="ARQ mode" caption={mode === 'stages' ? '4-Day Guide' : 'Sandbox'}
+              value={mode} onSelect={(value) => {
+                if (value === 'stages') selectStage(stageIdx);
+                else { setMode('sandbox'); setStageFeedback(null); }
+              }}>
+              <option value="stages">4-Day Guide</option>
+              <option value="sandbox">Free Sandbox</option>
+            </ToolbarPicker>
+            {mode === 'stages' ? (
+              <ToolbarPicker name="ARQ lesson" caption={stage.day} title={stage.title} value={stageIdx}
+                onSelect={(idx) => selectStage(Number(idx))}>
+                {DAY_STAGES.map((s, i) => (
+                  <option key={s.id} value={i}>
+                    {completedStages[s.id] ? '✓ ' : ''}{s.day} · {s.title} · {s.xpReward} XP
+                  </option>
                 ))}
-              </select>
-            </div>
+              </ToolbarPicker>
+            ) : (
+              <ToolbarPicker name="Protocol" caption={meta.shortName} title={meta.name} value={protocol}
+                onSelect={(id) => setProtocol(id as ArqProtocol)}>
+                {ARQ_PROTOCOLS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </ToolbarPicker>
+            )}
+          </>, toolbar
+        )}
+        {mode === 'sandbox' && (
+          <div className="arq-sandbox-controls">
             <div className="field-row">
               <label>Text message</label>
               <input type="text" maxLength={40} value={message} onChange={(e) => setMessage(e.target.value)} />

@@ -16,17 +16,6 @@ import {
 import { StageCheckResult } from '../engine/mission.ts';
 import { CAMPAIGN_MISSIONS, MissionId } from '../engine/presets.ts';
 
-const SHORT_TITLES: Record<MissionId, string> = {
-  'festival-rescue': 'Ticket Rescue',
-  'dns-dhcp-lab': 'DNS & DHCP',
-  'hub-loop-storm': 'Loop Storm',
-  'campus-defense': 'Campus Defense',
-  'library-mesh': 'Library Room',
-  'dorm-outage': 'Dorm Blackout',
-  'lecture-wifi': 'Lecture Wi-Fi',
-  'campus-lockdown': 'Zero-Trust',
-};
-
 export function MissionPanel({
   activeMissionId,
   currentStageIdx,
@@ -34,8 +23,6 @@ export function MissionPanel({
   lastCheck,
   streamActive,
   faultApplied,
-  onSelectMission,
-  onSelectStage,
   onCheckStage,
   onNextStage,
   onToggleStream,
@@ -54,8 +41,6 @@ export function MissionPanel({
   lastCheck: StageCheckResult | null;
   streamActive: boolean;
   faultApplied: boolean;
-  onSelectMission: (id: MissionId) => void;
-  onSelectStage: (idx: number) => void;
   onCheckStage: () => void;
   onNextStage: () => void;
   onToggleStream: () => void;
@@ -73,7 +58,8 @@ export function MissionPanel({
   const stage = stages[Math.min(currentStageIdx, stages.length - 1)];
 
   const [selectedPred, setSelectedPred] = useState<Record<string, string>>({});
-  const [showHint, setShowHint] = useState(false);
+  const [hintStage, setHintStage] = useState<string | null>(null);
+  const showHint = hintStage === stage.id;
 
   const chosenId = selectedPred[stage.id];
   const chosenOption = stage.prediction.options.find((o) => o.id === chosenId);
@@ -100,43 +86,9 @@ export function MissionPanel({
       </div>
 
       <div className="panel-body">
-        <select
-          className="mission-select"
-          aria-label="Campaign mission"
-          value={mission.id}
-          onChange={(e) => {
-            onSelectMission(e.target.value as MissionId);
-            setShowHint(false);
-          }}
-        >
-          {CAMPAIGN_MISSIONS.map((m) => (
-            <option key={m.id} value={m.id}>
-              {SHORT_TITLES[m.id]} · {m.difficulty} · {m.stages.filter((st) => passedStages[st.id]).length}/
-              {m.stages.length}
-            </option>
-          ))}
-        </select>
-        <div className="stage-pills">
-          {stages.map((s, idx) => (
-            <button
-              key={s.id}
-              title={s.title}
-              aria-current={idx === currentStageIdx ? 'step' : undefined}
-              className={`stage-pill ${idx === currentStageIdx ? 'current' : ''} ${passedStages[s.id] ? 'passed' : ''}`}
-              onClick={() => {
-                onSelectStage(idx);
-                setShowHint(false);
-              }}
-            >
-              {passedStages[s.id] ? <CheckCircle2 size={12} /> : null}
-              <span>{s.index}</span>
-            </button>
-          ))}
-        </div>
-
         <section className="mission-focus">
           <small>
-            Stage {stage.index} of {stages.length} · {isStagePassed ? 'Passed' : 'In progress'}
+            {mission.title} · Stage {stage.index} of {stages.length} · {isStagePassed ? 'Passed' : 'In progress'}
           </small>
           <h3>{stage.title}</h3>
         </section>
@@ -312,7 +264,7 @@ export function MissionPanel({
           <button
             className="btn"
             aria-expanded={showHint}
-            onClick={() => setShowHint((h) => !h)}
+            onClick={() => setHintStage(showHint ? null : stage.id)}
             title="Toggle hint"
           >
             <Lightbulb size={15} color="#d97706" /> Hint

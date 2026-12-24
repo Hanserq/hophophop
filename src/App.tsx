@@ -1,9 +1,10 @@
+import { SandboxMenu } from './ui/SandboxMenu.tsx';
+import { ToolbarPicker } from './ui/ToolbarPicker.tsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Cable,
   FolderKanban,
-  Layers,
   Lock,
   MousePointer2,
   Pause,
@@ -29,6 +30,7 @@ import {
   saveProgress,
 } from './app/progress.ts';
 import {
+  CHALLENGE_ARCHETYPES,
   ChallengeArchetypeId,
   ChallengeGradeResult,
   ChallengeInstance,
@@ -127,7 +129,16 @@ export function App() {
   viewModeRef.current = viewMode;
 
   const [toolMode, setToolMode] = useState<ToolMode>('select');
-  const [menuOpen,setMenuOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  useEffect(() => {
+    if (!toolsOpen) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!(event.target as Element).closest('.workspace-tools')) setToolsOpen(false);
+    };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [toolsOpen]);
+  const [toolbarSlot, setToolbarSlot] = useState<HTMLDivElement | null>(null);
   const labDialog = useRef<HTMLDialogElement>(null);
   const [labOpen,setLabOpen] = useState(false);
   const openLab = () => {
@@ -547,7 +558,7 @@ export function App() {
         setSelection(null);
         setSelectedTrace(null);
         setViewMode('advanced');
-        setRightOpen(true);
+        setRightOpen(!window.matchMedia('(max-width: 900px)').matches);
         setTimeout(() => sceneRef.current?.focusOnDevices(topo.devices), 40);
         syncSnapshot();
       } else {
@@ -1042,7 +1053,9 @@ export function App() {
       />
 
       {/* Top Bar (Single crisp row — adapts cleanly to Obsidian dark on Home, Challenges & ARQ Studio) */}
-      <header className={`topbar ${page === 'home' || page === 'challenges' || page === 'arq' ? 'lc-dark-topbar' : ''}`}>
+      <header
+        className={`topbar ${page === 'home' || page === 'challenges' || page === 'arq' ? 'lc-dark-topbar' : ''}`}
+      >
         <div className="brand">
           <img src="/favicon.svg" alt="H³ Logo" className="brand-icon-img" />
           <div>
@@ -1051,9 +1064,7 @@ export function App() {
           </div>
         </div>
 
-        <nav className="workspace-menu" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setMenuOpen(false)}} onKeyDown={e=>{if(e.key==='Escape')setMenuOpen(false)}}>
-        <button className="menu-toggle" aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)}>Menu</button>
-        <div className="segmented" aria-label="Workspace page" onClick={e=>{if((e.target as Element).closest('button')) setMenuOpen(false)}}>
+        <nav className="workspace-menu segmented" aria-label="Workspace">
           <button
             className={page === 'home' ? 'active' : ''}
             onClick={() => {
@@ -1079,130 +1090,288 @@ export function App() {
           >
             Missions
           </button>
-          <button
-            className={page === 'arq' ? 'active' : ''}
-            onClick={() => {
-              setPage('arq');
-              setShowLearnMore(false);
-              setProgress((prev) => ({
-                ...prev,
-                lastActive: { page: 'arq', updatedAt: Date.now() },
-              }));
-            }}
-            title="Full-page Data Communication & ARQ Ladder Diagram Studio"
+          <SandboxMenu
+            active={
+              page === 'arq' ||
+              page === 'challenges' ||
+              (page === 'campus' && (mode === 'sandbox' || mode === 'challenge'))
+            }
           >
-            <Layers size={12} style={{ verticalAlign: '-1px', marginRight: '4px' }} />
-            ARQ Studio
-          </button>
-          <button
-            className={page === 'campus' && mode === 'sandbox' ? 'active' : ''}
-            onClick={() => {
-              if(page==='campus' && mode==='sandbox') return;
-              setPage('campus');
-              setShowLearnMore(false);
-              setProgress((prev) => ({
-                ...prev,
-                lastActive: { page: 'campus', mode: 'sandbox', updatedAt: Date.now() },
-              }));
-              loadTopology(createSandboxTopology(), 'sandbox', 'Switched to Free Sandbox.', { keepPassed: true });
-            }}
-          >
-            Free Sandbox
-          </button>
-          <button
-            className={page === 'challenges' || (page === 'campus' && mode === 'challenge') ? 'active' : ''}
-            onClick={() => {
-              setPage('challenges');
-              setShowLearnMore(false);
-              setProgress((prev) => ({
-                ...prev,
-                lastActive: { page: 'challenges', updatedAt: Date.now() },
-              }));
-            }}
-            title="Hard, seeded, multi-constraint Challenge Sandbox"
-          >
-            Challenges
-          </button>
-        </div>
+            <button
+              className={page === 'campus' && mode === 'sandbox' ? 'active' : ''}
+              onClick={() => {
+                if (page === 'campus' && mode === 'sandbox') return;
+                setPage('campus');
+                setShowLearnMore(false);
+                setProgress((prev) => ({
+                  ...prev,
+                  lastActive: { page: 'campus', mode: 'sandbox', updatedAt: Date.now() },
+                }));
+                loadTopology(createSandboxTopology(), 'sandbox', 'Switched to Free Sandbox.', {
+                  keepPassed: true,
+                });
+              }}
+            >
+              Free Sandbox
+            </button>
+            <button
+              className={page === 'challenges' || (page === 'campus' && mode === 'challenge') ? 'active' : ''}
+              onClick={() => {
+                setPage('challenges');
+                setShowLearnMore(false);
+                setProgress((prev) => ({
+                  ...prev,
+                  lastActive: { page: 'challenges', updatedAt: Date.now() },
+                }));
+              }}
+              title="Hard, seeded, multi-constraint Challenge Sandbox"
+            >
+              Challenges
+            </button>
+            <button
+              className={page === 'arq' ? 'active' : ''}
+              onClick={() => {
+                setPage('arq');
+                setShowLearnMore(false);
+                setProgress((prev) => ({
+                  ...prev,
+                  lastActive: { page: 'arq', updatedAt: Date.now() },
+                }));
+              }}
+              title="Full-page Data Communication & ARQ Ladder Diagram Studio"
+            >
+              ARQ Studio
+            </button>
+          </SandboxMenu>
         </nav>
-        {page==='campus' && (mode==='sandbox'||mode==='challenge'||mode==='mission'||learnUi?.showRightPanel==='advanced') &&
-          <button className="primary launch-lab" onClick={openLab}>Open Lab</button>}
-        <div className="workspace-tools">
-
-        {page === 'campus' && (!learnUi || learnUi.showViewToggle) && (
-          <div className="segmented" title="Switch between beginner-friendly Simple View and full Advanced View (Shortcut: A)">
-            <button
-              className={viewMode === 'simple' ? 'active' : ''}
-              onClick={() => {setViewMode('simple');setRightOpen(true)}}
-            >
-              Simple
+        {page === 'campus' &&
+          (mode === 'sandbox' ||
+            mode === 'challenge' ||
+            mode === 'mission' ||
+            learnUi?.showRightPanel === 'advanced') && (
+            <button className="primary launch-lab" onClick={openLab}>
+              Open Lab
             </button>
-            <button
-              className={viewMode === 'advanced' ? 'active' : ''}
-              onClick={() => {setViewMode('advanced');setRightOpen(true)}}
-            >
-              Advanced
-            </button>
-          </div>
-        )}
-
-        {page === 'campus' && (!learnUi || learnUi.showPlaybackControls) && (
-        <div className="playback-cluster">
-          <button className="btn btn-sm" onClick={handleTogglePause} title="Pause / Resume (Space)">
-            {paused ? <Play size={13} /> : <Pause size={13} />}
-            {paused ? 'Play' : 'Pause'}
-          </button>
-          <button className="btn btn-sm" onClick={handleStep} title="Step next event (S)">
-            <StepForward size={13} /> Step
-          </button>
-          <div className="segmented">
-            {([0.25, 1, 2] as PlaybackSpeed[]).map((s) => (
-              <button key={s} className={speed === s ? 'active' : ''} onClick={() => handleSpeed(s)}>
-                {s}×
-              </button>
-            ))}
-          </div>
-          {viewMode === 'advanced' && (
-            <div className="clock-pill" title="Simulated virtual time (independent of animation frame rate)">
-              {formatMs(snapshot.virtualTimeMs)}
-            </div>
           )}
-        </div>
-        )}
+        <div
+          className="workspace-tools"
+          onBlur={(e) => {
+            if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setToolsOpen(false);
+          }}
+          onKeyDown={(e) => {
+            if (toolsOpen && e.key === 'Escape') {
+              e.stopPropagation();
+              setToolsOpen(false);
+              e.currentTarget.querySelector<HTMLButtonElement>('.tools-toggle')?.focus();
+            }
+          }}
+        >
+          <div className="topbar-spacer" />
 
-        <div className="topbar-spacer" />
-
-        <div className="topbar-actions">
-          {page === 'campus' && (
-            <>
-              {mode !== 'challenge' && <button className="btn btn-sm" onClick={mode==='learn'?()=>loadLearnStep(learnChapterIdx,learnStepIdx,true):handleLoadExample} title="Load solved example for the active mission">
-                <Sparkles size={13} color="#15803d" /> Example
-              </button>}
-              <button className="btn btn-icon btn-sm" onClick={handleReset} title="Reset current mission">
-                <RotateCcw size={14} />
-              </button>
-              <button className="btn btn-icon btn-sm" onClick={() => setShowSaveLoad(true)} title="Save / Load JSON locally">
-                <Save size={14} />
-              </button>
-            </>
-          )}
-          <button className="btn btn-sm" onClick={() => setShowCurriculum(true)}>
-            <BookOpen size={13} /> Roadmap
-          </button>
+          <div className="topbar-actions mode-controls">
+            <div className="toolbar-slot" ref={setToolbarSlot} />
+            {page === 'campus' && mode === 'learn' && (
+              <>
+                <ToolbarPicker
+                  name="Chapter"
+                  caption={`Chapter ${activeLearnChapter.number}`}
+                  title={activeLearnChapter.title}
+                  value={learnChapterIdx}
+                  onSelect={(idx) => loadLearnStep(Number(idx), 0)}
+                >
+                  {LEARN_CHAPTERS.map((chapter, i) => (
+                    <option key={chapter.id} value={i}>
+                      {chapter.steps.every((step) => progress.completedLearnSteps.includes(step.id)) ? '✓ ' : ''}
+                      {chapter.number}. {chapter.title}
+                    </option>
+                  ))}
+                </ToolbarPicker>
+                <ToolbarPicker
+                  name="Lesson"
+                  caption={`Lesson ${activeLearnStep.stepLabel}`}
+                  title={activeLearnStep.title}
+                  value={learnStepIdx}
+                  onSelect={(idx) => loadLearnStep(learnChapterIdx, Number(idx))}
+                >
+                  {activeLearnChapter.steps.map((step, i) => (
+                    <option key={step.id} value={i}>
+                      {progress.completedLearnSteps.includes(step.id) ? '✓ ' : ''}
+                      {step.stepLabel} · {step.title}
+                    </option>
+                  ))}
+                </ToolbarPicker>
+              </>
+            )}
+            {page === 'campus' && mode === 'mission' && (
+              <>
+                <ToolbarPicker
+                  name="Campaign mission"
+                  caption={`Mission ${CAMPAIGN_MISSIONS.indexOf(activeMission) + 1}`}
+                  title={activeMission.title}
+                  value={activeMission.id}
+                  onSelect={(id) => handleSelectMission(id as MissionId)}
+                >
+                  {CAMPAIGN_MISSIONS.map((m, i) => (
+                    <option key={m.id} value={m.id}>
+                      {i + 1}. {m.title} · {m.difficulty} · {m.stages.filter((st) => passedStages[st.id]).length}/
+                      {m.stages.length}
+                    </option>
+                  ))}
+                </ToolbarPicker>
+                <ToolbarPicker
+                  name="Stage"
+                  caption={`Stage ${currentStageIdx + 1}`}
+                  title={activeMission.stages[currentStageIdx]?.title}
+                  value={currentStageIdx}
+                  onSelect={(idx) => {
+                    setCurrentStageIdx(Number(idx));
+                    setLastCheck(null);
+                    setLeftOpen(true);
+                  }}
+                >
+                  {activeMission.stages.map((stage, i) => (
+                    <option key={stage.id} value={i}>
+                      {passedStages[stage.id] ? '✓ ' : ''}
+                      {stage.index}. {stage.title}
+                    </option>
+                  ))}
+                </ToolbarPicker>
+              </>
+            )}
+            {(page === 'campus' || page === 'arq') && mode === 'challenge' && activeChallenge && (
+              <ToolbarPicker
+                name="Challenge"
+                caption={`Challenge ${CHALLENGE_ARCHETYPES.findIndex((c) => c.id === activeChallenge.id) + 1}`}
+                title={activeChallenge.title}
+                value={activeChallenge.id}
+                onSelect={(id) => handleLaunchChallenge(id as ChallengeArchetypeId, activeChallenge.seed)}
+              >
+                {CHALLENGE_ARCHETYPES.map((c, i) => (
+                  <option key={c.id} value={c.id}>
+                    {progress.challengeHistory[c.id]?.solved ? '✓ ' : ''}
+                    {i + 1}. {c.title}
+                  </option>
+                ))}
+              </ToolbarPicker>
+            )}
+            {page === 'campus' && (
+              <>
+                {mode !== 'challenge' && (
+                  <button
+                    className="btn btn-sm"
+                    onClick={
+                      mode === 'learn'
+                        ? () => loadLearnStep(learnChapterIdx, learnStepIdx, true)
+                        : handleLoadExample
+                    }
+                    title="Load solved example for the active mission"
+                  >
+                    <Sparkles size={13} color="#15803d" /> Example
+                  </button>
+                )}
+              </>
+            )}
+          </div>
           <button
-            className="profile-chip"
-            onClick={() => setShowProfile((p) => !p)}
-            title="Player XP, Badges & Guide"
+            className="btn btn-sm tools-toggle"
+            aria-expanded={toolsOpen}
+            aria-controls="network-tools"
+            onClick={() => setToolsOpen(!toolsOpen)}
           >
-            <span className="profile-avatar">L{getLevelInfo(progress.xp).level}</span>
-            <span className="profile-chip-meta">
-              <span className="profile-chip-xp">{progress.xp} XP</span>
-              <span className="profile-mini-track">
-                <span className="profile-mini-fill" style={{ width: `${getLevelInfo(progress.xp).pct}%` }} />
-              </span>
-            </span>
+            Tools
           </button>
-        </div>
+          <div
+            id="network-tools"
+            onClick={(e) => {
+              if ((e.target as Element).closest('button')) setToolsOpen(false);
+            }}
+          >
+            {page === 'campus' && (!learnUi || learnUi.showViewToggle) && (
+              <div
+                className="segmented view-options"
+                title="Switch between beginner-friendly Simple View and full Advanced View (Shortcut: A)"
+              >
+                <button
+                  className={viewMode === 'simple' ? 'active' : ''}
+                  onClick={() => {
+                    setViewMode('simple');
+                    setRightOpen(true);
+                  }}
+                >
+                  Simple
+                </button>
+                <button
+                  className={viewMode === 'advanced' ? 'active' : ''}
+                  onClick={() => {
+                    setViewMode('advanced');
+                    setRightOpen(true);
+                  }}
+                >
+                  Advanced
+                </button>
+              </div>
+            )}
+
+            {page === 'campus' && (!learnUi || learnUi.showPlaybackControls) && (
+              <div className="playback-cluster">
+                <button className="btn btn-sm" onClick={handleTogglePause} title="Pause / Resume (Space)">
+                  {paused ? <Play size={13} /> : <Pause size={13} />}
+                  {paused ? 'Play' : 'Pause'}
+                </button>
+                <button className="btn btn-sm" onClick={handleStep} title="Step next event (S)">
+                  <StepForward size={13} /> Step
+                </button>
+                <div className="segmented">
+                  {([0.25, 1, 2] as PlaybackSpeed[]).map((s) => (
+                    <button key={s} className={speed === s ? 'active' : ''} onClick={() => handleSpeed(s)}>
+                      {s}×
+                    </button>
+                  ))}
+                </div>
+                {viewMode === 'advanced' && (
+                  <div
+                    className="clock-pill"
+                    title="Simulated virtual time (independent of animation frame rate)"
+                  >
+                    {formatMs(snapshot.virtualTimeMs)}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="topbar-actions">
+              {page === 'campus' && (
+                <>
+                  <button className="btn btn-icon btn-sm" onClick={handleReset} title="Reset current mission">
+                    <RotateCcw size={14} />
+                  </button>
+                  <button
+                    className="btn btn-icon btn-sm"
+                    onClick={() => setShowSaveLoad(true)}
+                    title="Save / Load JSON locally"
+                  >
+                    <Save size={14} />
+                  </button>
+                </>
+              )}
+              <button className="btn btn-sm" onClick={() => setShowCurriculum(true)}>
+                <BookOpen size={13} /> Roadmap
+              </button>
+              <button
+                className="profile-chip"
+                onClick={() => setShowProfile((p) => !p)}
+                title="Player XP, Badges & Guide"
+              >
+                <span className="profile-avatar">L{getLevelInfo(progress.xp).level}</span>
+                <span className="profile-chip-meta">
+                  <span className="profile-chip-xp">{progress.xp} XP</span>
+                  <span className="profile-mini-track">
+                    <span className="profile-mini-fill" style={{ width: `${getLevelInfo(progress.xp).pct}%` }} />
+                  </span>
+                </span>
+              </button>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -1237,6 +1406,7 @@ export function App() {
       {page === 'challenges' && (
         <div key="view-challenges" className="lc-view-enter">
           <ChallengeSandboxHub
+            toolbar={toolbarSlot}
             history={progress.challengeHistory}
             onLaunchChallenge={handleLaunchChallenge}
             onBackHome={() => setPage('home')}
@@ -1248,6 +1418,7 @@ export function App() {
       {page === 'arq' && (
         <>
           <ArqStudioPage
+            toolbar={toolbarSlot}
             completedStages={{
               'day-1': progress.awardedKeys.includes('arq-day-1'),
               'day-2': progress.awardedKeys.includes('arq-day-2'),
@@ -1361,9 +1532,9 @@ export function App() {
       {/* Toast */}
       {toast && <div className={`toast ${toolMode === 'wire' ? 'with-banner' : ''}`}>{toast}</div>}
 
-      {/* Wide Horizontal Top-Left Learn Dock (Chapters + Lesson side by side) */}
       {page === 'campus' && mode === 'learn' && (
         <LearnPanel
+          key={activeLearnStep.id}
           startingLevel={progress.startingLevel}
           chapterIdx={learnChapterIdx}
           stepIdx={learnStepIdx}
@@ -1378,8 +1549,6 @@ export function App() {
           collapsed={!leftOpen}
           hasRightPanel={rightOpen && Boolean(learnUi && learnUi.showRightPanel !== 'none')}
           onToggleCollapse={() => setLeftOpen((o) => !o)}
-          onSelectChapter={(idx) => loadLearnStep(idx, 0)}
-          onSelectStep={(idx) => loadLearnStep(learnChapterIdx, idx)}
           onChangeLevel={() => setShowLevelGate(true)}
           onSendAction={(kind) => {
             const sim = simRef.current!;
@@ -1485,17 +1654,13 @@ export function App() {
       {page === 'campus' && mode === 'mission' &&
         (leftOpen ? (
           <MissionPanel
+            key={activeMission.id}
             activeMissionId={activeMissionId}
             currentStageIdx={currentStageIdx}
             passedStages={passedStages}
             lastCheck={lastCheck}
             streamActive={streamActive}
             faultApplied={evidence.stage4FaultApplied}
-            onSelectMission={handleSelectMission}
-            onSelectStage={(idx) => {
-              setCurrentStageIdx(idx);
-              setLastCheck(null);
-            }}
             onCheckStage={handleCheckStage}
             onNextStage={handleNextStage}
             onToggleStream={handleToggleStream}
